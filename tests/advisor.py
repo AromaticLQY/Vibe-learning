@@ -1,4 +1,4 @@
-"""Offline journey by default. MODEL_URL opts into a real browser model download."""
+"""Offline checks and explicit handoff to the live product."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -35,7 +35,7 @@ with sync_playwright() as p:
         ask('<img src=x onerror=alert(1)>')
         assert not page.locator('#history img').count()
         page.click('[data-chat=wipe]')
-        assert not page.inner_text('#history') and not remote
+        assert not page.locator('#history .question').count() and not page.evaluate('thread.length') and not remote
         page.click('nav [data-a="go:3"]')
         page.click('main [data-chat=review]')
         page.wait_for_url('**#assistant')
@@ -55,24 +55,14 @@ with sync_playwright() as p:
         page.click('[data-a=clear]')
         assert page.evaluate('!thread.length && !S.weekly')
         assert not errors and not remote
+        page.click('nav [data-a="go:8"]')
+        assert page.locator('.liveLink').get_attribute('href').endswith('/app/discussion')
+        page.evaluate("S.notes[2]='DO_NOT_EXPORT'")
+        ask('柳岸工作室需要多久？我只有七周')
+        assert page.evaluate('thread.at(-1).idea.weeks===7')
+        assert 'DO_NOT_EXPORT' not in page.input_value('#caseText')
+        assert '七周' in page.input_value('#caseText')
+        assert not remote and not errors
         page.close()
-    if os.getenv('MODEL_URL'):
-        page = browser.new_page(locale='zh-CN')
-        page.goto(os.environ['MODEL_URL']+'#assistant')
-        page.click('[data-chat=power]')
-        page.wait_for_function("phase==='ready'||phase==='failed'",timeout=600000)
-        assert page.evaluate("phase==='ready'")
-        page.fill('#ask textarea','我想做产品设计，怎么用图书馆选座做一个作品？')
-        page.press('#ask textarea','Enter')
-        page.wait_for_function('!!thread.at(-1)?.answer',timeout=310000)
-        print(page.input_value('#commitment')[:240],flush=True)
-        assert page.evaluate('!S.weekly')
-        page.fill('#commitment','<b>画出选座流程</b>')
-        page.click('[data-chat=commit]')
-        page.wait_for_url('**#plan')
-        page.reload()
-        assert page.inner_text('.weekly')=='<b>画出选座流程</b>'
-        page.click('[data-a=forget]')
-        assert not page.locator('.weekly').count()
     browser.close()
 print('Planner flow passed')

@@ -1,11 +1,5 @@
-// Public scenario logic. Model text is never parsed as an action.
 let thread = [],
-  engine = null,
-  phase = "off",
-  percent = 0,
-  alarm,
-  draftQ = "",
-  partial = "";
+  draftQ = "";
 const questions = [
   "Can I apply with only 7 weeks?|我只有 7 周，能申请哪些机会？",
   "What transfers to data analysis?|转数据分析能保留什么？",
@@ -15,7 +9,19 @@ const questions = [
 ];
 const snapshot = () => JSON.stringify(S);
 function suggest(q) {
-  const match = q.match(/(\d+)\s*(?:个?周|weeks?\b)/i);
+  const spoken = q.replace(
+    /(十[一二三四五六七八九]?|[一二三四五六七八九两])(?=\s*个?周)/g,
+    (x) =>
+      String(
+        x === "两"
+          ? 2
+          : x === "十"
+            ? 10
+            : (x.startsWith("十") ? 10 : 0) +
+              "零一二三四五六七八九".indexOf(x.at(-1)),
+      ),
+  );
+  const match = spoken.match(/(\d+)\s*(?:个?周|weeks?\b)/i);
   const last = thread.at(-1)?.idea;
   const follow =
     /^(why|what about|and |how about|为什么|那|还有|换成|如果)/i.test(q);
@@ -25,7 +31,13 @@ function suggest(q) {
     /留学|海外|abroad/i,
     /数据|data analy/i,
   ].findIndex((r) => r.test(q));
-  const r = path >= 0 ? path : follow && last ? last.r : S.route;
+  const named = opportunities.find((o) =>
+    o[0]
+      .split("|")
+      .some((name) => q.toLowerCase().includes(name.toLowerCase())),
+  );
+  const r =
+    named?.[2] ?? (path >= 0 ? path : follow && last ? last.r : S.route);
   const routeRow = pathData[r],
     known = routeRow[1].filter((i) => S.proof[i]),
     gaps = routeRow[1].filter((i) => !S.proof[i]);
@@ -40,7 +52,7 @@ function suggest(q) {
       ? false
       : S.busy;
   const kind =
-    match || /机会|实习|申请|投递|intern|appl|opportunit/i.test(q)
+    named || match || /机会|实习|申请|投递|intern|appl|opportunit/i.test(q)
       ? "offers"
       : /导师|mentor|interview|面试/i.test(q)
         ? "mentor"
@@ -98,11 +110,32 @@ function suggest(q) {
               (S.proof[o[4]] ? t(" on file| 已有") : t(" missing| 待补")),
           )
           .join("\n");
+      const listing = named ?? opportunities.find((o) => o[2] === r && o[3]);
+      if (listing) {
+        const missing = !S.proof[listing[4]];
+        body +=
+          "\n\n" +
+          (listing[3] === null
+            ? t(
+                "Confirm the minimum before deciding.|先问清最低时长，再做决定。",
+              )
+            : weeks < listing[3]
+              ? t(
+                  "A stronger sample cannot close a time gap. Check whether the dates can change.|作品再好也无法补足时间，先问能否调整档期。",
+                )
+              : missing
+                ? t(
+                    "Time fits. You still need a sample. |时长符合，还需要补作品。",
+                  ) + t(skills[listing[4]][1])
+                : t(
+                    "Both listed checks pass. Confirm other requirements with the organizer.|已满足这两项要求，其余条件仍需向主办方核实。",
+                  ));
+      }
       apply = weeks !== S.hours || r !== S.route;
     }
   } else if (kind === "other")
     body = t(
-      "Try a target path, available weeks, a work sample or a mentor question. Enable local AI for open-ended discussion.|可以告诉我目标方向、可用周数、作品或导师问题。开启本机 AI 后可自由讨论。",
+      "Try a target path, available weeks, a work sample or a mentor question. Use the live discussion for open questions.|可以告诉我目标方向、可用周数、作品或导师问题。开放问题可以去正式工作台讨论。",
     );
   else if (kind === "mentor") {
     dest = 7;
@@ -149,16 +182,22 @@ function suggest(q) {
     state: snapshot(),
   };
 }
-function stopAI(failed = false) {
-  clearTimeout(alarm);
-  engine?.terminate();
-  engine = null;
-  phase = failed ? "failed" : "off";
-  partial = "";
-  percent = 0;
+// Public case builder. No model assets, credentials or private notes.
+const liveBase = "https://stellartrack-campus-os.likecf0624.chatgpt.site";
+function live(path, label, cls = "") {
+  return `<a class="${cls}" href="${liveBase}${path}" rel="noopener noreferrer" target="_blank">${t(label)} <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10L10 2M3 2H10V9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>`;
+}
+function livePanel() {
+  const parts = [
+    ["/app/routes", "Compare paths|比较方向"],
+    ["/app/resources", "Find resources|查找资料"],
+    ["/app/preparation?new=1", "Prepare materials|准备材料"],
+    ["/app/human", "Human support|真人支持"],
+  ];
+  return `<div class="real"><div class="row"><b>${t("Explore the Chinese product|进入 MixYouth 正式工作台")}</b><div class="cluster">${wrap(parts, ([path, label]) => live(path, label))}</div></div>
+ <small>${t("Opens in a new tab. Guest access is available. The sample below stays here.|新标签页打开，可选择访客体验。这里的示例不会自动同步。")}</small></div>`;
 }
 function resetAI() {
-  stopAI();
   thread = [];
   draftQ = "";
 }
@@ -169,131 +208,117 @@ function refreshChat() {
     box.scrollTop = box.scrollHeight;
   }
 }
-function arm(ms) {
-  clearTimeout(alarm);
-  alarm = setTimeout(() => {
-    stopAI(true);
-    refreshChat();
-  }, ms);
-}
-function startAI() {
-  phase = "loading";
-  arm(900000);
-  try {
-    const worker = (engine = new Worker("generate.js?v=d528c2d184f0", {
-      type: "module",
-    }));
-    worker.onerror = () => {
-      if (engine === worker) {
-        stopAI(true);
-        refreshChat();
-      }
-    };
-    worker.onmessage = ({ data }) => {
-      if (worker !== engine) return;
-      if (data.percent >= 0) {
-        percent = data.percent;
-        if ($("#progressAI")) $("#progressAI").textContent = percent + "%";
-        return;
-      }
-      if ("chunk" in data) {
-        partial = data.chunk;
-        if ($("#stream")) {
-          $("#stream").textContent = partial;
-          $("#history").scrollTop = $("#history").scrollHeight;
-        }
-        return;
-      }
-      clearTimeout(alarm);
-      if (data.failed) stopAI(true);
-      else {
-        phase = "ready";
-        if (data.answer) thread.at(-1).answer = data.answer;
-        partial = "";
-      }
-      refreshChat();
-    };
-    worker.postMessage({ load: true });
-  } catch {
-    stopAI(true);
-  }
-  refreshChat();
-}
 function askAI(q) {
   q = q.trim().slice(0, 500);
-  if (!q || phase === "thinking") return;
+  if (!q) return;
   const idea = suggest(q);
   draftQ = "";
   thread.push({ q, idea });
   thread = thread.slice(-8);
-  if (phase === "ready") {
-    phase = "thinking";
-    arm(300000);
-    const messages = [
-      {
-        role: "system",
-        content:
-          t(
-            "Coach a fictional undergraduate. Use the sample below. Give two short sentences in English, an action and a test. Never invent facts or promise outcomes. Use this planning context only: |你是虚构大学生的生涯导师。结合样例只写两句中文，第一句给行动，第二句给检验方法，限60字。不要虚构信息或承诺结果。参考以下规划资料：",
-          ) +
-          idea.body +
-          (idea.k == null
-            ? ""
-            : "\n" +
-              t("Example for review · |待评作品样例 · ") +
-              t(excerpts[idea.k][0])),
-      },
-    ];
-    for (const item of thread.slice(-2, -1))
-      messages.push(
-        { role: "user", content: item.q.slice(0, 120) },
-        {
-          role: "assistant",
-          content: (item.answer || item.idea.body).slice(0, 140),
-        },
-      );
-    messages.push({
-      role: "user",
-      content:
-        q.slice(0, 500) +
-        "\n" +
-        t(
-          "Focus on one concrete example. How could I check if it works? Answer in under 45 words.|请用一个具体例子说明怎样验证，限两句话。",
-        ),
-    });
-    engine.postMessage({ messages });
-  }
   refreshChat();
+}
+function brief(entry) {
+  const a = entry.idea;
+  return [
+    t(
+      "Fictional case. Please respond in English. Lin is a second-year humanities student.|以下为虚构案例。小林是大二文科生。",
+    ),
+    entry.q,
+    a.body,
+    ...(a.k == null
+      ? []
+      : [
+          t("Example only · |作品样例 · ") + t(excerpts[a.k][0]),
+          t("Untested · |待核实 · ") + t(excerpts[a.k][1]),
+        ]),
+    t(
+      "Separate known facts from unknowns. Suggest one small test and ask one question that could change my decision.|请分开说明已知条件和不确定的地方，设计一次小验证，再问一个可能改变我决定的问题。",
+    ),
+  ].join("\n");
+}
+function notesFor(a) {
+  if (a.kind === "offers") {
+    const fit = opportunities.filter(
+      (o) => o[2] === a.r && o[3] && o[3] <= a.weeks,
+    );
+    const unknown = opportunities.find((o) => o[2] === a.r && !o[3]);
+    const first = fit.find((o) => !S.proof[o[4]]) ?? fit[0];
+    return first
+      ? t(first[0]) +
+          " · " +
+          (S.proof[first[4]]
+            ? t(
+                "Check that my evidence answers the brief. |核实我的作品是否回应了要求。",
+              )
+            : t(skills[first[4]][1])) +
+          "\n" +
+          t(excerpts[first[4]][1])
+      : unknown
+        ? t(unknown[0]) +
+          t(
+            " · Ask for the exact number of weeks before committing.| · 在承诺参加前先问清最低周数。",
+          )
+        : t(
+            "Look for a shorter placement. Verify its dates before preparing a new sample.|找一个周期更短的机会，先核实时间再准备作品。",
+          );
+  }
+  return a.k == null || a.kind === "mentor"
+    ? a.body
+    : [
+        t(skills[a.k][1]),
+        t(skills[a.k][3]),
+        a.busy
+          ? t("Save one observation as a draft.|记一条观察，存成草稿。")
+          : t(skills[a.k][2]),
+      ].join("\n");
+}
+function paperTrail(a) {
+  if (a.kind !== "offers" || a.weeks < 1 || a.weeks > 16) return "";
+  return `<details class="sample"><summary>${t("Inspect listing requirements|核对公告条件")}</summary>${wrap(
+    opportunities.filter((o) => o[2] === a.r),
+    (o) =>
+      `<p><b>${t(o[0])}</b> · ${o[3] === null ? t("No minimum listed|最低时长未公布") : t("Minimum |至少 ") + o[3] + t(" weeks| 周")} · ${skill(o[4])}</p>`,
+  )}</details>`;
 }
 function advisor() {
   const last = thread.at(-1),
-    a = last?.idea;
-  const labels = {
-    off: "Guided mode · rules|引导模式 · 规则匹配",
-    failed:
-      "Model unavailable · rules active. Retry on desktop over HTTPS.|模型不可用 · 已切回规则模式，可在桌面端 HTTPS 页面重试。",
-    loading: "Loading · questions still use rules|加载中 · 暂用规则回答",
-    ready: "On-device AI ready|本机 AI 已就绪",
-    thinking: "Generating on this device…|正在本机生成…",
-  };
+    a = last?.idea,
+    stale = a && a.state !== snapshot();
   return (
     title(
       8,
-      "Try a change before you commit. Use fictional details only. Chat clears on reload.|先试着调整，再决定是否采纳。只填虚构信息，对话刷新即清空。",
+      "Talk to MixYouth in the live workspace or try the fictional case below.|进入正式工作台与 AI 讨论，也可以先在下方试算小林的选择。",
     ) +
-    `<div class="bar"><div><b role="status">${t(labels[phase])} <span id="progressAI">${phase === "loading" ? percent + "%" : ""}</span></b><br><small>${t("Qwen2.5 0.5B · ~500 MB from Hugging Face & jsDelivr. Desktop recommended. Allow a few minutes. Verify the answer.|Qwen2.5 0.5B · 需从 Hugging Face 和 jsDelivr 下载约 500 MB，建议用电脑。生成可能需几分钟，回答须核实。")}</small></div><button data-chat="power">${t(engine ? "Stop & unload|停止并卸载" : "Enable local AI|开启本机 AI")}</button></div>
- <div class="consult"><section class="card"><div class="row"><strong>${t("Ask about Lin’s options|聊聊小林的选择")}</strong><button class="text" data-chat="wipe">${t("Clear chat|清空对话")}</button></div>
- <div id="history">${wrap(thread, (x) => `<p class="question">${esc(x.q)}</p><small>${t("Studio checks|工作台核对")}</small><p>${esc(x.idea.body)}</p>${x.answer ? `<small>Qwen · ${t("generated|生成内容")}</small><p>${esc(x.answer)}</p>` : ""}`)}${phase === "thinking" ? `<small>Qwen</small><p id="stream">${esc(partial)}</p>` : ""}</div>
- <form id="ask"><textarea aria-label="${t("Question|问题")}" maxlength="500" required rows="3" placeholder="${t(questions[0])}">${esc(draftQ)}</textarea><div class="row"><small>${t("8 turns visible · AI sees one prior turn|显示 8 轮 · AI 参考上一轮")}</small><button ${phase === "thinking" ? "disabled" : ""}>${t("Send →|发送 →")}</button></div></form>
+    `<section class="liveCard"><div><small class="kicker">${t("Live workspace · Chinese|正式工作台 · 可访客体验")}</small><h2>${t("Ask about your next step|和 MixYouth 讨论下一步")}</h2>
+ <p>${t("Select 免费开始体验 for guest access. The workspace saves chat history. Model outages are flagged there.|选择「免费开始体验」即可进入。正式工作台会保存对话，模型不可用时会注明基础建议。")}</p></div><div>${live("/app/discussion", "Open AI discussion|进入 AI 讨论", "liveLink")}<br>
+ <a class="alt" href="https://mixyouth-v79.vercel.app/app/discussion" target="_blank" rel="noopener noreferrer">${t("Alternate entry|备用入口")} <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10L10 2M3 2H10V9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></div></section>
+ <div class="consult"><section class="card"><div class="row"><strong>${t("Lin’s case · local rules|小林的案例 · 本地规则")}</strong><button class="text" data-chat="wipe">${t("Clear|清空")}</button></div>
+ <div id="history" aria-live="polite">${thread.length ? wrap(thread, (x) => `<p class="question">${esc(x.q)}</p><small>${t("Rule check|条件核对")}</small><p>${esc(x.idea.body)}</p>`) : `<p>${t("Willow Studio wants eight weeks and a prototype. Lin has interview notes and seven weeks. Would an extra week solve both problems?|柳岸工作室要求至少八周和一份原型。小林有访谈记录和七周时间。多出一周，两个问题就都解决了吗？")}</p>`}</div>
+ <form id="ask"><textarea aria-label="${t("Question|问题")}" maxlength="500" required rows="2" placeholder="${t(questions[0])}">${esc(draftQ)}</textarea><div class="row"><small>${t("Fictional details only · stays here|只填虚构信息 · 不自动外发")}</small><button>${t("Check →|试算 →")}</button></div></form>
  ${last ? `<button id="previewJump" class="text" data-chat="jump">${t("Review plan ↓|查看计划预览 ↓")}</button>` : ""}
- <div class="prompts">${wrap(questions, (q, i) => `<button class="light" data-chat="${i}" ${phase === "thinking" ? "disabled" : ""}>${t(q)}</button>`)}</div></section>
+ <div class="prompts">${wrap(questions, (q, i) => `<button class="light" data-chat="${i}">${t(q)}</button>`)}</div>
+ ${
+   last
+     ? `<details class="sample"><summary>${t("Take this case into the live discussion|带着这个案例去正式工作台讨论")}</summary>
+ <p>${t("Check the text, copy it, then paste it into the discussion. No stored notes are included.|检查内容后复制，进入讨论页粘贴。下方不包含已保存的个人笔记。")}</p>
+ <textarea rows="6" id="caseText" aria-label="${t("Case brief|案例简报")}">${esc(last.brief ?? brief(last))}</textarea>
+ <div class="cluster"><button data-chat="copy">${t("Copy brief|复制简报")}</button>${live("/app/discussion", "Open discussion|打开讨论页")}</div></details>`
+     : ""
+ }
+ </section>
  <aside class="card"><small class="kicker">${t("Plan preview|计划预览")}</small><h2>${t(route()[0])}</h2>${bar(route())}<p>${week()} · ${S.hours} ${t("weeks available|周可用")}</p>
- ${a?.k != null ? sample(a.k) : ""}${a && a.apply && a.state === snapshot() ? `<hr><h3>${t("Proposed change|拟议调整")}</h3><p>${t(pathData[a.r][0])} · ${a.kind === "offers" ? a.weeks + t(" weeks| 周") : skill(a.k) + (a.busy ? " · 15 min" : " · 45 min")}</p><p>${t("Only these settings will change. Generated text stays in chat.|只更改以上设置。生成内容保留在对话中。")}</p><button data-chat="apply">${t("Confirm & open →|确认并查看 →")}</button>` : btn("go:" + (a?.dest ?? 2), "Inspect workspace →|查看工作台 →", "light")}
- ${last && phase !== "thinking" ? `<hr><label>${t("Edit the advice into a weekly commitment|把建议改写成本周行动")}<textarea id="commitment" maxlength="500" rows="5">${esc((last.edit ?? last.answer ?? last.idea.body).slice(0, 500))}</textarea></label><button data-chat="commit">${t("Save as this week’s note|保存为本周行动笔记")}</button>` : ""}</aside></div>`
+ ${a ? paperTrail(a) : ""}
+ ${a?.k != null && a.kind !== "offers" ? sample(a.k) : ""}
+ ${stale ? `<p>${t("The record changed. Recheck before saving.|档案已变更，请重新核对后再保存。")}</p><button data-chat="again">${t("Recheck|重新核对")}</button>` : a && a.apply ? `<hr><h3>${t("Proposed change|拟议调整")}</h3><p>${t(pathData[a.r][0])} · ${a.kind === "offers" ? a.weeks + t(" weeks| 周") : skill(a.k) + (a.busy ? " · 15 min" : " · 45 min")}</p><p>${t("No work samples will be added.|这一步不会添加作品证据。")}</p><button data-chat="apply">${t("Confirm & open →|确认并查看 →")}</button>` : btn("go:" + (a?.dest ?? 2), "Inspect workspace →|查看工作台 →", "light")}
+ ${last && !stale ? `<hr><label>${t("Draft an action in your own words|用自己的话确定本周行动")}<textarea id="commitment" maxlength="500" rows="4">${esc((last.edit ?? notesFor(a)).slice(0, 500))}</textarea></label><button data-chat="commit">${t("Save as this week’s note|保存为本周行动笔记")}</button>` : ""}
+ <hr><a href="review.html">${t("Can you catch bad advice? →|你能辨别错误建议吗？ →")}</a></aside></div>`
   );
 }
+
 document.addEventListener("input", (e) => {
   if (e.target.matches("#ask textarea")) draftQ = e.target.value;
+  if (e.target.id === "caseText" && thread.length)
+    thread.at(-1).brief = e.target.value;
   if (e.target.id === "commitment" && thread.length)
     thread.at(-1).edit = e.target.value;
 });
@@ -330,14 +355,25 @@ document.addEventListener("click", (e) => {
       t(skills[i][3]);
     return go(8);
   }
-  if (op === "power") {
-    if (!engine) return startAI();
-    stopAI();
-  } else if (op === "wipe") {
-    if (phase === "thinking") stopAI();
+  if (op === "again") return askAI(thread.at(-1).q);
+  if (op === "copy") {
+    const box = $("#caseText");
+    box.select();
+    try {
+      navigator.clipboard.writeText(box.value).then(
+        () => notice("Copied|已复制"),
+        () => notice("Selected. Copy the text manually.|已选中，请手动复制。"),
+      );
+    } catch {
+      notice("Selected. Copy the text manually.|已选中，请手动复制。");
+    }
+    return;
+  }
+  if (op === "wipe") {
     thread = [];
     draftQ = "";
   } else if (op === "commit") {
+    if (thread.at(-1).idea.state !== snapshot()) return refreshChat();
     const note = $("#commitment").value.trim();
     if (note) {
       if (

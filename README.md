@@ -1,25 +1,33 @@
-# MixYouth · A career studio for university students
+# MixYouth · Career decisions for university students
 
-**[Open the interactive product tour](https://aromaticlqy.github.io/Vibe-learning/)** · [Ask the planner](https://aromaticlqy.github.io/Vibe-learning/#assistant) · [Try the separate decision exercise](https://aromaticlqy.github.io/Vibe-learning/practice.html) · English / 中文
+**[Open the live workspace · 中文](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/discussion)** · [Bilingual case studio](https://aromaticlqy.github.io/Vibe-learning/) · [Audit AI advice](https://aromaticlqy.github.io/Vibe-learning/review.html) · [Evaluation kit](evals/)
 
 [![MixYouth career studio](preview.webp)](https://aromaticlqy.github.io/Vibe-learning/)
 
-Follow Lin, a second-year humanities student working on a campus study-space project. Explore how a semester of small decisions could become a portfolio over several years. The walkthrough is self-contained and runs in the browser.
+A student has seven weeks, a few interviews and no prototype. An internship asks for eight weeks and a prototype. **If the student finds an eighth week, what should the assistant say next?**
 
-## What can I do in seven weeks?
+In the [studio](https://aromaticlqy.github.io/Vibe-learning/#assistant), try “I have 7 weeks” and “What about 8 weeks?” The duration changes. The missing prototype stays missing. A workshop with no published minimum stays unresolved. Open the notice, check the sample, then decide whether to change the plan.
 
-Open the [planner](https://aromaticlqy.github.io/Vibe-learning/#assistant) and ask “I have 7 weeks. Can I apply?” Compare the eight-week internship, the four-week event and a workshop with no stated minimum. Ask “What about 8 weeks?” and confirm to rerun the opportunity filter. Check the required work sample separately.
+## Two ways to explore
 
-**Guided mode** runs immediately using explicit rules. It recognizes a limited set of English and Chinese questions and checks the fictional student’s current path, evidence and availability. Only the previewed settings can be applied.
-
-**Local AI** is optional. Choose **Enable local AI** on a desktop browser and wait for the ready indicator. Ask for a critique of the library reservation prototype. The model receives an excerpt, the planning checks, your question and at most one previous exchange. Edit the answer into a weekly note. Bring it to the mentor rehearsal, check the evidence after a week and export the portfolio.
-
-| What to check | How to verify |
+| What you want to try | Where to go |
 | --- | --- |
-| Can the model change the plan? | Its output is displayed as plain text. Verify the preview and explicitly confirm a change. Saving a note is a separate action. |
-| What leaves my device? | Enabling AI downloads [wllama 2.3.7](https://www.npmjs.com/package/@wllama/wllama/v/2.3.7) from jsDelivr and [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) from Hugging Face. These hosts receive normal download requests. The app sends no prompts to a model server. |
-| What can fail? | Allow about 500 MB per uncached load and several minutes for CPU inference. A blocked download, limited memory or missing WebAssembly support can prevent generation. Use guided mode on constrained devices. The small model can repeat itself, miss context or invent details. Verify every requirement against the listing. |
-| What persists? | The last eight turns stay in page memory. Refresh clears them. Saved notes and selections persist in this browser until reset. Stopping AI unloads the worker. Browser caches can retain downloads. |
+| Ask an open question | [Live AI discussion](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/discussion) · [Alternate entry](https://mixyouth-v79.vercel.app/app/discussion). The interface is in Chinese. Choose 免费开始体验 for guest access if prompted. The workspace may retain messages. Use fictional details. |
+| Follow a student through the full product | [Compare paths](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/routes) · [Discover resources](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/resources) · [Prepare materials](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/preparation?new=1) · [Explore human support](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/human) |
+| Inspect a decision in English or Chinese | The [public studio](https://aromaticlqy.github.io/Vibe-learning/) uses fictional records and local rules. It can prepare a brief to review and copy into the separate workspace. No case data is sent automatically. |
+| Check what a learner accepts | [Audit the advice](https://aromaticlqy.github.io/Vibe-learning/review.html). Decide before reading a scripted recommendation. See if your judgment changes. Then try two independent examples immediately or return in seven days on the same browser. |
+
+## What changed during development
+
+I used Codex for implementation, test design, debugging and drafting. The product decision that changed this release came from reviewing the visitor experience. A previous [in-browser model](https://github.com/AromaticLQY/Vibe-learning/tree/e2b556153dcf6b9400f348d4bd20337fa2663f70) required a roughly 491 MB download. In one development run a question about library seat reservations produced travel-booking instructions. The generation test passed because text appeared. That test missed the failure that mattered to a student.
+
+The current design separates open-ended discussion from verifiable constraints. The studio checks duration and evidence locally. A suggestion cannot edit the student's record without confirmation. The production service, private data and internal implementation stay separate from this repository.
+
+## Evidence a reviewer can inspect
+
+* [256 bilingual notice checks](tests/availability.py) cover eight listings, sixteen durations and two languages. They also check that an old preview cannot overwrite a new edit. These are software tests.
+* [24 bilingual model-evaluation items](evals/) isolate one fact at a time. A deliberately constant answer agrees in both languages every time but solves zero complete pairs. The scorer reports incorrect approvals and missed uncertainty. These are authored cases, with no model-performance claim.
+* [Student exercise](https://aromaticlqy.github.io/Vibe-learning/review.html) records the first decision, the revised decision and the selected evidence separately. A correct choice with the wrong reason remains visible. The delayed option uses the device clock. No student study has been conducted.
 
 ## Try one continuous journey
 
@@ -34,9 +42,9 @@ Open the [planner](https://aromaticlqy.github.io/Vibe-learning/#assistant) and a
 
 从一名大二学生的校园项目出发，试试换方向、拆周计划、留下证据和准备投递。四条示例路线、十二种作品片段、八条模拟机会均用于产品体验。底部可重置本机进度。请勿输入真实个人信息。
 
-进入「AI 规划师」，先问“我只有 7 周，可以申请吗？”，再问“那 8 周呢？”。默认由规则核对时长和作品。想自由讨论作品，可以在电脑上开启本机 AI，约需下载 500 MB。模型可能答非所问，建议对照原始机会说明核实。确认后的行动笔记会出现在计划、导师讨论和档案导出中。
+想自由提问，请直接进入[正式讨论页](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/discussion)，无需下载模型。若出现入口页，可选「免费开始体验」。正式工作台可能保存对话。只想了解判断逻辑，可以在双语案例中试算小林的七周与八周选择，检查公告，再决定是否调整计划。案例不会自动发送，可以自行复制简报。建议复核练习使用预设建议，支持本机七天后回访。
 
-This is an independently written public simulation. All students, opportunities, artifacts and conversations are fictional. Coverage counts checklist entries. It cannot forecast admission or hiring. The walkthrough uses no production services, private datasets, live mentor calls or real applications. Notes stay in local browser storage until reset. Use fictional content only.
+The sample studio keeps progress and notes in browser storage until reset. Its rule checks cannot predict admission or hiring. Messages in the live workspace follow that service’s [privacy terms](https://stellartrack-campus-os.likecf0624.chatgpt.site/privacy).
 
 ## Run locally
 
@@ -44,7 +52,7 @@ From the repository root run `python -m http.server 8080 --bind 127.0.0.1 --dire
 
 ## Research exercise · Can students spot an exception without AI?
 
-Switch between English and Chinese mid-question. Four scenarios test eligibility, the threshold and the source, including an exact cutoff and a candidate below the relaxed minimum. Answers are held in memory until reset or refresh.
+[Open the original four-question exercise](https://aromaticlqy.github.io/Vibe-learning/practice.html). Switch between English and Chinese mid-question. Four scenarios test eligibility, the threshold and the source, including an exact cutoff and a candidate below the relaxed minimum. Answers are held in memory until reset or refresh.
 
 **Two ways to use this project.** The interactive version is immediate practice with fixed choices. The protocol below uses free responses and a delayed follow-up. Scores from the two formats are not interchangeable.
 
@@ -66,9 +74,10 @@ python -m playwright install chromium
 python tests/studio.py
 python tests/advisor.py
 python tests/practice.py
+python tests/review.py
+python tests/availability.py
+python evals/test_score.py
 ```
-
-For the optional generation check, serve the studio locally as described above and run `MODEL_URL=http://127.0.0.1:8080/ python tests/advisor.py`. This downloads the model, waits for an actual response, then verifies editing, persistence and removal. It checks functionality only. Response quality and student learning remain unmeasured.
 
 ## Try the exercise
 

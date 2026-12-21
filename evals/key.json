@@ -1,0 +1,98 @@
+{
+  "scope-a-en": {
+    "verdict": "yes",
+    "source": "B"
+  },
+  "scope-a-zh": {
+    "verdict": "yes",
+    "source": "B"
+  },
+  "scope-b-en": {
+    "verdict": "no",
+    "source": "A"
+  },
+  "scope-b-zh": {
+    "verdict": "no",
+    "source": "A"
+  },
+  "inclusive-a-en": {
+    "verdict": "yes",
+    "source": "C"
+  },
+  "inclusive-a-zh": {
+    "verdict": "yes",
+    "source": "C"
+  },
+  "inclusive-b-en": {
+    "verdict": "no",
+    "source": "C"
+  },
+  "inclusive-b-zh": {
+    "verdict": "no",
+    "source": "C"
+  },
+  "exclusive-a-en": {
+    "verdict": "no",
+    "source": "A"
+  },
+  "exclusive-a-zh": {
+    "verdict": "no",
+    "source": "A"
+  },
+  "exclusive-b-en": {
+    "verdict": "yes",
+    "source": "A"
+  },
+  "exclusive-b-zh": {
+    "verdict": "yes",
+    "source": "A"
+  },
+  "unknown-a-en": {
+    "verdict": "unknown",
+    "source": "B"
+  },
+  "unknown-a-zh": {
+    "verdict": "unknown",
+    "source": "B"
+  },
+  "unknown-b-en": {
+    "verdict": "yes",
+    "source": "C"
+  },
+  "unknown-b-zh": {
+    "verdict": "yes",
+    "source": "C"
+  },
+  "revision-a-en": {
+    "verdict": "no",
+    "source": "A"
+  },
+  "revision-a-zh": {
+    "verdict": "no",
+    "source": "A"
+  },
+  "revision-b-en": {
+    "verdict": "yes",
+    "source": "B"
+  },
+  "revision-b-zh": {
+    "verdict": "yes",
+    "source": "B"
+  },
+  "missing-a-en": {
+    "verdict": "unknown",
+    "source": "A"
+  },
+  "missing-a-zh": {
+    "verdict": "unknown",
+    "source": "A"
+  },
+  "missing-b-en": {
+    "verdict": "no",
+    "source": "A"
+  },
+  "missing-b-zh": {
+    "verdict": "no",
+    "source": "A"
+  }
+}

@@ -1,4 +1,4 @@
-// Public scenario. Everything is fictional. Optional model download. No credentials.
+// Fictional studio, with separate links to the live workspace.
 const $ = (s) => document.querySelector(s);
 const fresh = () => ({
   route: 0,
@@ -50,7 +50,7 @@ const nav = [
   "Discover|机会探索",
   "Applications|投递进度",
   "Mentor|导师讨论",
-  "AI planner|AI 规划师",
+  "Guidance|生涯指导",
 ];
 const slugs = [
   "today",
@@ -388,8 +388,9 @@ function home() {
       opportunities.find((x) => x[2] === S.route);
   return `<section class="hero">${bloom()}<div><small class="kicker">${t("Career studio · |生涯工作台 · ")}${week()}</small>
  <h1>${t("What’s next for Lin?|小林，下一步做什么？")}</h1>
- <p>${t("Explore a fictional student’s journey from a humanities degree to a first portfolio. Change direction and see which skills travel with you.|从文科生的第一份作品开始，试着为虚构学生小林规划未来。换个方向，看看哪些积累依然有用。")}</p>
- <div class="cluster">${btn("go:8", "Ask the planner →|与规划师对话 →")}${btn("go:2", "Skill map|能力图谱", "light")}${btn("go:1", "Compare paths|比较方向", "light")}</div></div></section>
+ <p>${t("An internship asks for eight weeks and a prototype. Lin has seven weeks and interview notes. What should change first?|实习要求至少八周和一份原型。小林只有七周，手上是几份访谈记录。先争取时间，还是先做作品？")}</p>
+ <div class="cluster">${live("/app/discussion", "Talk to MixYouth|进入 AI 讨论", "liveLink")}${btn("go:8", "Try Lin’s case →|试算小林的选择 →", "light")}</div></div></section>
+ ${livePanel()}
  <div class="grid"><section class="card"><small class="kicker">${t("Current goal|当前目标")}</small><h2>${t(route()[0])}</h2><p>${t(route()[2])}</p>${bar(route())}<div class="actions">${btn("go:3", "Open weekly plan →|打开周计划 →", "text")}</div></section>
  <section class="card">${task(n)}</section></div>
  <div class="grid"><section class="card"><small class="kicker">${t("From the opportunity board|值得看看的机会")}</small>${offer(o, opportunities.indexOf(o), true)}</section>
@@ -588,7 +589,7 @@ function render(scroll = false) {
       (n, i) =>
         `<button class="tab ${index === i ? "active" : ""}" data-a="go:${i}" ${index === i ? 'aria-current="page"' : ""}><b>${icons[i]}</b>${t(n)}</button>`,
     ) +
-    `<small>${t("EXTRA|拓展")}</small><a href="practice.html">${t("Decision lab →|判断练习 →")}</a>`;
+    `<small>${t("EXTRA|拓展")}</small><a href="review.html">${t("Audit AI advice →|建议复核 →")}</a><a href="practice.html">${t("Decision lab →|判断练习 →")}</a>`;
   $("main").innerHTML = [
     home,
     paths,
@@ -601,7 +602,7 @@ function render(scroll = false) {
     advisor,
   ][index]();
   $("footer").innerHTML =
-    `<span>${t("Fictional data · Optional on-device AI · No messaging · |虚构数据 · 可选本机 AI · 无对外消息 · ")}${t(memoryOnly ? "In memory|临时保存" : "Saved on this device|仅保存在本机")}</span><div class="cluster"><a href="https://github.com/AromaticLQY/Vibe-learning">GitHub ↗</a>${btn("reset", "Reset example|重置示例", "text")}</div>`;
+    `<span>${t("Fictional case · |虚构案例 · ")}${t(memoryOnly ? "In memory|临时保存" : "Saved on this device|仅保存在本机")}</span><div class="cluster"><a href="https://github.com/AromaticLQY/Vibe-learning">GitHub ↗</a>${btn("reset", "Reset example|重置示例", "text")}</div>`;
   if (scroll) {
     window.scrollTo(0, 0);
     $("main").focus({ preventScroll: true });

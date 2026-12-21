@@ -601,3 +601,74 @@ textarea {
     scroll-margin-top: 20px;
   }
 }
+
+.liveLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  background: var(--ink);
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 12px 17px;
+  font-weight: 600;
+}
+.liveLink:hover {
+  background: #295e52;
+}
+.real,
+.liveCard {
+  padding: 20px 25px;
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: #fff;
+}
+.real .cluster {
+  gap: 16px;
+  font-size: 14px;
+}
+.real small {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.liveCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: linear-gradient(120deg, #e2ede6, #f9efd6);
+}
+.liveCard h2 {
+  margin: 6px 0;
+}
+.liveCard p {
+  margin: 0;
+  max-width: 54ch;
+}
+.liveCard > div:last-child {
+  text-align: center;
+  flex-shrink: 0;
+}
+.alt {
+  font-size: 13px;
+  display: inline-block;
+  margin-top: 8px;
+}
+@media (max-width: 780px) {
+  .liveCard {
+    display: block;
+  }
+  .liveCard > div:last-child {
+    text-align: left;
+    margin-top: 15px;
+  }
+  .real,
+  .liveCard {
+    padding: 18px;
+  }
+  .real .cluster {
+    gap: 10px 18px;
+  }
+}
