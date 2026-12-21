@@ -573,3 +573,31 @@ textarea {
     grid-template-columns: 100%;
   }
 }
+.consult form,
+.consult label,
+.consult hr {
+  width: 100%;
+}
+.consult hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 15px 0;
+}
+.consult textarea {
+  resize: vertical;
+  font-size: 16px;
+}
+#history p {
+  line-height: 1.75;
+}
+#previewJump {
+  display: none;
+}
+@media (max-width: 850px) {
+  #previewJump {
+    display: block;
+  }
+  .consult aside {
+    scroll-margin-top: 20px;
+  }
+}

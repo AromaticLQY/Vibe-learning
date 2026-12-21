@@ -180,7 +180,9 @@ function startAI() {
   phase = "loading";
   arm(900000);
   try {
-    const worker = (engine = new Worker("generate.js?v=d528c2d184f0", { type: "module" }));
+    const worker = (engine = new Worker("generate.js?v=d528c2d184f0", {
+      type: "module",
+    }));
     worker.onerror = () => {
       if (engine === worker) {
         stopAI(true);
@@ -283,6 +285,7 @@ function advisor() {
  <div class="consult"><section class="card"><div class="row"><strong>${t("Ask about Lin’s options|聊聊小林的选择")}</strong><button class="text" data-chat="wipe">${t("Clear chat|清空对话")}</button></div>
  <div id="history">${wrap(thread, (x) => `<p class="question">${esc(x.q)}</p><small>${t("Studio checks|工作台核对")}</small><p>${esc(x.idea.body)}</p>${x.answer ? `<small>Qwen · ${t("generated|生成内容")}</small><p>${esc(x.answer)}</p>` : ""}`)}${phase === "thinking" ? `<small>Qwen</small><p id="stream">${esc(partial)}</p>` : ""}</div>
  <form id="ask"><textarea aria-label="${t("Question|问题")}" maxlength="500" required rows="3" placeholder="${t(questions[0])}">${esc(draftQ)}</textarea><div class="row"><small>${t("8 turns visible · AI sees one prior turn|显示 8 轮 · AI 参考上一轮")}</small><button ${phase === "thinking" ? "disabled" : ""}>${t("Send →|发送 →")}</button></div></form>
+ ${last ? `<button id="previewJump" class="text" data-chat="jump">${t("Review plan ↓|查看计划预览 ↓")}</button>` : ""}
  <div class="prompts">${wrap(questions, (q, i) => `<button class="light" data-chat="${i}" ${phase === "thinking" ? "disabled" : ""}>${t(q)}</button>`)}</div></section>
  <aside class="card"><small class="kicker">${t("Plan preview|计划预览")}</small><h2>${t(route()[0])}</h2>${bar(route())}<p>${week()} · ${S.hours} ${t("weeks available|周可用")}</p>
  ${a?.k != null ? sample(a.k) : ""}${a && a.apply && a.state === snapshot() ? `<hr><h3>${t("Proposed change|拟议调整")}</h3><p>${t(pathData[a.r][0])} · ${a.kind === "offers" ? a.weeks + t(" weeks| 周") : skill(a.k) + (a.busy ? " · 15 min" : " · 45 min")}</p><p>${t("Only these settings will change. Generated text stays in chat.|只更改以上设置。生成内容保留在对话中。")}</p><button data-chat="apply">${t("Confirm & open →|确认并查看 →")}</button>` : btn("go:" + (a?.dest ?? 2), "Inspect workspace →|查看工作台 →", "light")}
@@ -314,6 +317,8 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const op = e.target.closest("[data-chat]")?.dataset.chat;
   if (op === undefined) return;
+  if (op === "jump")
+    return $(".consult aside").scrollIntoView({ block: "start" });
   if (op === "review") {
     const i = action() ?? ids()[5];
     draftQ =
