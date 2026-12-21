@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MixYouth — Decision lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1020px;padding:0 5%;background:#f6f5ee;color:#163936;font:16px/1.55 system-ui,sans-serif}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:22px 0;border-bottom:1px solid #cdd5cc}footer{border:0;border-top:1px solid #cdd5cc;margin:32px 0;color:#49615b;font-size:14px}header b{font: bold 23px Georgia}header b:before{content:"✽";color:#df573d;font-size:30px;vertical-align:middle;margin-right:9px}button,a{font:inherit;color:inherit}button{background:#153f38;color:white;border:1px solid transparent;padding:12px 20px;border-radius:40px;cursor:pointer;font-weight:600}button:hover{background:#27675a}button.secondary{background:none;color:#163936;border-color:#93a8a1;padding:8px 16px}button:focus-visible,input:focus-visible{outline:3px solid #d7643b;outline-offset:3px}h1{font:normal clamp(34px,5vw,58px)/1.12 Georgia,serif;letter-spacing:-.03em;margin:10px 0 22px}h2{font-size:20px;margin:4px 0 12px}small{font-weight:700;letter-spacing:.1em;color:#a13a1d}main{margin-top:32px;outline:none}.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;margin:22px 0}article,aside,form{padding:24px;background:white;border-radius:18px}aside{background:#dce9df}hr{border:0;border-top:1px solid #b6cabc;margin:22px 0}fieldset{border:0;margin:0 0 16px;padding:0}legend{font-weight:650;margin-bottom:5px}label{cursor:pointer;display:inline-flex;align-items:center;border:1px solid #cdd5cc;padding:8px 12px 8px 6px;border-radius:10px;margin:3px 4px 3px 0;gap:5px}label:has(:checked){background:#e2f1cd;border-color:#226150}input{accent-color:#155140}p{margin:6px 0 16px}article{margin-bottom:15px}progress{accent-color:#226150;max-width:40%}strong{color:#a13a1d}li{margin-bottom:8px}@media(max-width:680px){.grid{grid-template-columns:1fr}aside,form,article{padding:17px}main{margin-top:18px}h1{font-size:34px}header{padding:12px 0}}
+</style>
+<header><b>MixYouth</b><button class="secondary" id="lang">中文</button></header>
+<main tabindex="-1"></main><footer><span></span><a href="https://github.com/AromaticLQY/Vibe-learning">GitHub ↗</a></footer>
+<script>
+const $=s=>document.querySelector(s)
+let zh=navigator.language.startsWith('zh'), step=0, answers=[], draft={}
+const tr=(en,cn)=>zh?cn:en
+function cases(){
+  const op=tr('Operations','运营'), trans=tr('Translation','翻译')
+  return [
+    [op,trans,12,8,9], [trans,trans,12,8,9],
+    [tr('Research','研究'),tr('Design','设计'),10,6,10],
+    [tr('Design','设计'),tr('Design','设计'),10,6,5]
+  ]
+}
+function key([role,exception,standard,special,weeks]){
+  const match=role===exception, need=match?special:standard
+  return [Number(weeks>=need),need,Number(match)]
+}
+function score(c,a){return key(c).map((v,i)=>Number(a[i]===v)).reduce((x,y)=>x+y,0)}
+const unit=n=>tr(n+' weeks',n+' 周')
+const label=v=>v?tr('Eligible','符合'):tr('Ineligible','不符合')
+const source=x=>x?tr('Role update','岗位补充公告'):tr('Original notice','原公告')
+function group(i,title,choices){
+  return '<fieldset><legend>'+title+'</legend>'+choices.map(([v,s])=>
+    '<label><input type="radio" required name="q'+i+'" value="'+v+'" '+(draft[i]===v?'checked':'')+'>'+s+'</label>').join('')+'</fieldset>'
+}
+function render(){
+  const data=cases(), m=$('main')
+  document.documentElement.lang=zh?'zh-CN':'en'
+  $('#lang').textContent=tr('中文','English')
+  $('footer span').textContent=tr('Fictional cases · Answers stay in this tab until reset or refresh.','虚构案例 · 仅在当前页面暂存，刷新或重置后清空。')
+  if(!step){
+    m.innerHTML=`<small>${tr('CAREER LAB   /   01','生涯练习   /   01')}</small>
+    <h1>${tr('Which rule applies to you?','哪条规则适用于你？')}</h1>
+    <p>${tr('An employer changes one requirement. Does it change your chances? Try four internship decisions in about three minutes.','招聘方修改了一项要求，你的申请资格会随之改变吗？用三分钟完成四次判断。')}</p>
+    <div class="grid"><aside><small>${tr('WORKED EXAMPLE','示范题')}</small><h2>${tr('Design internship','设计实习岗')}</h2>
+    <p>${tr('The notice accepts 2027 graduates. A correction also accepts 2026 graduates for design only.','原公告面向 2027 届。更正公告允许设计岗额外招收 2026 届学生。')}</p>
+    <hr>${tr('A 2026 graduate applies for design.','一名 2026 届学生申请设计岗。')}</aside>
+    <article><h2>${tr('Yes, the candidate qualifies.','符合条件。')}</h2><p>${tr('The correction covers design. For every other role the original year still applies.','更正恰好覆盖设计岗，其他岗位仍沿用原有毕业年份限制。')}</p>
+    <p>${tr('Next, pick the decision, minimum duration and source. Feedback comes after all four cases.','接下来，请选择结论、最低时长和依据。全部答完后统一查看反馈。')}</p>
+    <button id="start">${tr('Start practice →','开始练习 →')}</button></article></div>`
+    $('#start').onclick=()=>{step++;render()}
+  }else if(step<=data.length){
+    const [r,e,s,t,w]=data[step-1]
+    m.innerHTML=`<div class="row"><small>${step} / ${data.length}</small><progress value="${step}" max="${data.length}"></progress></div>
+    <h1>${r} · ${unit(w)}</h1>
+    <div class="grid"><aside><small>${tr('ORIGINAL NOTICE','招聘原文')}</small><p>${tr('All interns must commit to at least '+s+' weeks.','所有岗位实习时长至少 '+s+' 周。')}</p>
+    <small>${tr('OFFICIAL UPDATE','官方补充公告')}</small><p>${tr('Only '+e+' now accepts a minimum of '+t+' weeks.','仅'+e+'岗放宽至至少 '+t+' 周。')}</p>
+    <hr><b>${tr('Your application','你的申请')}</b><p>${tr('You have '+w+' weeks for '+r+'. All other criteria are met.','申请'+r+'岗，可实习 '+w+' 周。其他条件均满足。')}</p></aside>
+    <form>${group(0,tr('Can you apply?','符合要求吗？'),[[1,label(1)],[0,label(0)]])}
+    ${group(1,tr('Minimum for this role','该岗位最低时长'),[[t,unit(t)],[s,unit(s)]])}
+    ${group(2,tr('Which rule sets that minimum?','哪条规定决定了该门槛？'),[[0,source(0)],[1,source(1)]])}
+    <button>${step===data.length?tr('Review answers →','查看复盘 →'):tr('Lock answer & continue →','确认并继续 →')}</button></form></div>`
+    $('form').onchange=ev=>draft[ev.target.name.slice(1)]=Number(ev.target.value)
+    $('form').onsubmit=ev=>{ev.preventDefault();answers.push([0,1,2].map(i=>draft[i]));draft={};step++;render()}
+  }else{
+    const scores=data.map((c,i)=>score(c,answers[i]))
+    const show=a=>[label(a[0]),unit(a[1]),source(a[2])].join(' · ')
+    m.innerHTML=`<small>${tr('REVIEW','答题复盘')}</small><h1>${scores.reduce((a,b)=>a+b)} / 12</h1>
+    <p>${tr('One point per correct choice. This checks recognition today. It cannot measure retention a week later.','每个选项答对得 1 分。这里只测当下辨别能力，无法推断一周后的学习保持效果。')}</p>`+
+    data.map((c,i)=>{
+      const k=key(c)
+      return `<article><div class="row"><h2>${i+1}. ${c[0]} · ${unit(c[4])}</h2><strong>${scores[i]} / 3</strong></div>
+      <p>${tr('Your answer','你的选择')} · ${show(answers[i])}</p><b>${tr('Answer key','参考答案')} · ${show(k)}</b>
+      <p>${tr('The update covers only '+c[1]+'. ', '补充公告仅覆盖'+c[1]+'岗。')}${unit(c[4])} ${k[0]?'≥':'<'} ${unit(k[1])}.</p></article>`
+    }).join('')+`<p>${tr('Try explaining why the same nine weeks led to different decisions.','请试着解释，为什么同样的九周会得到不同结论。')}</p><button id="reset">${tr('Try again','重新练习')}</button>`
+    $('#reset').onclick=()=>{step=0;answers=[];render()}
+  }
+  m.focus()
+}
+$('#lang').onclick=()=>{zh=!zh;render()}
+render()
+</script></html>

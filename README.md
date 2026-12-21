@@ -1,5 +1,11 @@
 # MixYouth · Can students spot an exception without AI?
 
+**[Open the standalone practice file](docs/index.html)** · Download the raw HTML and open it locally. No sign-in, API key or build step. [Browser tests](tests/practice.py)
+
+Switch between English and Chinese mid-question. Four scenarios test eligibility, the threshold and the source, including an exact cutoff and a candidate below the relaxed minimum. Answers are held in memory until reset or refresh.
+
+**Two ways to use this project.** The interactive version is immediate practice with fixed choices. The protocol below uses free responses and a delayed follow-up. Scores from the two formats are not interchangeable.
+
 **A bilingual career-learning exercise** · [中文版本](#中文练习) · [Review guide](#review-guide)
 
 I’m **Qianyi (Lawrence) Leng**, an AI product manager building **MixYouth**, an early-stage venture combining AI guidance and human mentoring for university students. I design the product and use AI coding tools to build and test prototypes.
@@ -9,6 +15,14 @@ I studied computational linguistics at Huazhong University of Science and Techno
 **The product question.** When a student asks whether they qualify for an internship, should the assistant give a decision immediately or ask them to identify the rule first? A week later, can they apply that reasoning to a different posting on their own?
 
 > **Design stage.** All examples are fictional and AI-assisted. This exercise has not been tested with students. It contains no student records. This is an independent work sample.
+
+## Run the checks
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/practice.py
+```
 
 ## Try the exercise
 
