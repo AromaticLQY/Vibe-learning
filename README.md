@@ -1,10 +1,25 @@
 # MixYouth · A career studio for university students
 
-**[Open the interactive product tour](https://aromaticlqy.github.io/Vibe-learning/)** · [Try the separate decision exercise](https://aromaticlqy.github.io/Vibe-learning/practice.html) · English / 中文
+**[Open the interactive product tour](https://aromaticlqy.github.io/Vibe-learning/)** · [Ask the planner](https://aromaticlqy.github.io/Vibe-learning/#assistant) · [Try the separate decision exercise](https://aromaticlqy.github.io/Vibe-learning/practice.html) · English / 中文
 
 [![MixYouth career studio](preview.webp)](https://aromaticlqy.github.io/Vibe-learning/)
 
 Follow Lin, a second-year humanities student working on a campus study-space project. Explore how a semester of small decisions could become a portfolio over several years. The walkthrough is self-contained and runs in the browser.
+
+## What can I do in seven weeks?
+
+Open the [planner](https://aromaticlqy.github.io/Vibe-learning/#assistant) and ask “I have 7 weeks. Can I apply?” Compare the eight-week internship, the four-week event and a workshop with no stated minimum. Ask “What about 8 weeks?” and confirm to rerun the opportunity filter. Check the required work sample separately.
+
+**Guided mode** runs immediately using explicit rules. It recognizes a limited set of English and Chinese questions and checks the fictional student’s current path, evidence and availability. Only the previewed settings can be applied.
+
+**Local AI** is optional. Choose **Enable local AI** on a desktop browser and wait for the ready indicator. Ask for a critique of the library reservation prototype. The model receives an excerpt, the planning checks, your question and at most one previous exchange. Edit the answer into a weekly note. Bring it to the mentor rehearsal, check the evidence after a week and export the portfolio.
+
+| What to check | How to verify |
+| --- | --- |
+| Can the model change the plan? | Its output is displayed as plain text. Verify the preview and explicitly confirm a change. Saving a note is a separate action. |
+| What leaves my device? | Enabling AI downloads [wllama 2.3.7](https://www.npmjs.com/package/@wllama/wllama/v/2.3.7) from jsDelivr and [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) from Hugging Face. These hosts receive normal download requests. The app sends no prompts to a model server. |
+| What can fail? | Allow about 500 MB per uncached load and several minutes for CPU inference. A blocked download, limited memory or missing WebAssembly support can prevent generation. Use guided mode on constrained devices. The small model can repeat itself, miss context or invent details. Verify every requirement against the listing. |
+| What persists? | The last eight turns stay in page memory. Refresh clears them. Saved notes and selections persist in this browser until reset. Stopping AI unloads the worker. Browser caches can retain downloads. |
 
 ## Try one continuous journey
 
@@ -19,7 +34,9 @@ Follow Lin, a second-year humanities student working on a campus study-space pro
 
 从一名大二学生的校园项目出发，试试换方向、拆周计划、留下证据和准备投递。四条示例路线、十二种作品片段、八条模拟机会均用于产品体验。底部可重置本机进度。请勿输入真实个人信息。
 
-This is an independently written public simulation. All students, opportunities, artifacts and conversations are fictional. Coverage counts checklist entries. It cannot forecast admission or hiring. No production services, private datasets, live mentor calls, external AI requests or real applications are connected. Notes stay in local browser storage until reset. Use fictional content only.
+进入「AI 规划师」，先问“我只有 7 周，可以申请吗？”，再问“那 8 周呢？”。默认由规则核对时长和作品。想自由讨论作品，可以在电脑上开启本机 AI，约需下载 500 MB。模型可能答非所问，建议对照原始机会说明核实。确认后的行动笔记会出现在计划、导师讨论和档案导出中。
+
+This is an independently written public simulation. All students, opportunities, artifacts and conversations are fictional. Coverage counts checklist entries. It cannot forecast admission or hiring. The walkthrough uses no production services, private datasets, live mentor calls or real applications. Notes stay in local browser storage until reset. Use fictional content only.
 
 ## Run locally
 
@@ -47,8 +64,11 @@ I studied computational linguistics at Huazhong University of Science and Techno
 python -m pip install playwright
 python -m playwright install chromium
 python tests/studio.py
+python tests/advisor.py
 python tests/practice.py
 ```
+
+For the optional generation check, serve the studio locally as described above and run `MODEL_URL=http://127.0.0.1:8080/ python tests/advisor.py`. This downloads the model, waits for an actual response, then verifies editing, persistence and removal. It checks functionality only. Response quality and student learning remain unmeasured.
 
 ## Try the exercise
 

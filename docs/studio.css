@@ -524,3 +524,52 @@ textarea {
 .sample p {
   margin: 5px 0 8px;
 }
+.consult {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.consult .card {
+  min-width: 0;
+}
+#history {
+  max-height: 45vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#history p,
+.weekly {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#history .question {
+  background: var(--moss);
+  padding: 12px 16px;
+  border-radius: 18px 18px 3px 18px;
+  margin-left: 12%;
+}
+#history small {
+  color: var(--rust);
+  font-weight: bold;
+}
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 18px;
+}
+.prompts button {
+  font-size: 13px;
+  text-align: left;
+  white-space: normal;
+}
+.consult textarea {
+  width: 100%;
+  margin: 14px 0;
+}
+@media (max-width: 850px) {
+  .consult {
+    grid-template-columns: 100%;
+  }
+}

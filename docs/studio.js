@@ -1,4 +1,4 @@
-// Public scenario. Everything is fictional. No service requests or credentials.
+// Public scenario. Everything is fictional. Optional model download. No credentials.
 const $ = (s) => document.querySelector(s);
 const fresh = () => ({
   route: 0,
@@ -50,6 +50,7 @@ const nav = [
   "Discover|机会探索",
   "Applications|投递进度",
   "Mentor|导师讨论",
+  "AI planner|AI 规划师",
 ];
 const slugs = [
   "today",
@@ -60,8 +61,9 @@ const slugs = [
   "discover",
   "applications",
   "mentor",
+  "assistant",
 ];
-const icons = ["☼", "⇆", "✣", "◷", "▤", "✧", "◫", "◎"];
+const icons = ["☼", "⇆", "✣", "◷", "▤", "✧", "◫", "◎", "✦"];
 const pathData = [
   [
     "Product design|产品设计",
@@ -322,7 +324,7 @@ function task(i) {
   return `<div class="row">${tag(skill(i))}${tag(S.busy ? "15 min|15 分钟" : "45 min|45 分钟")}</div>
  <h2>${t(skills[i][1])}</h2><p>${t(skills[i][3])}</p><small>${t(S.busy ? "Short session · Save a draft. Finish in a full session.|短时段先记草稿，回到常规模式后再完成。" : "Example output|示例产出")}</small>
  <b>${S.busy ? t("One observation and a question|一个观察和一个疑问") : t(skills[i][2])}</b>
- <div class="cluster actions">${btn("proof:" + i, S.busy ? "Save draft|记下草稿" : "Review evidence →|确认成果 →")}${btn("skill:" + i, "View map|看图谱", "light")}</div>`;
+ <div class="cluster actions"><button class="text" data-chat="review">${t("Ask about this task|请教这项任务")}</button>${btn("proof:" + i, S.busy ? "Save draft|记下草稿" : "Review evidence →|确认成果 →")}${btn("skill:" + i, "View map|看图谱", "light")}</div>`;
 }
 function coach() {
   const chosen = opportunities
@@ -387,7 +389,7 @@ function home() {
   return `<section class="hero">${bloom()}<div><small class="kicker">${t("Career studio · |生涯工作台 · ")}${week()}</small>
  <h1>${t("What’s next for Lin?|小林，下一步做什么？")}</h1>
  <p>${t("Explore a fictional student’s journey from a humanities degree to a first portfolio. Change direction and see which skills travel with you.|从文科生的第一份作品开始，试着为虚构学生小林规划未来。换个方向，看看哪些积累依然有用。")}</p>
- <div class="cluster">${btn("go:2", "Explore skill map →|探索能力图谱 →")}${btn("go:1", "Compare paths|比较方向", "light")}</div></div></section>
+ <div class="cluster">${btn("go:8", "Ask the planner →|与规划师对话 →")}${btn("go:2", "Skill map|能力图谱", "light")}${btn("go:1", "Compare paths|比较方向", "light")}</div></div></section>
  <div class="grid"><section class="card"><small class="kicker">${t("Current goal|当前目标")}</small><h2>${t(route()[0])}</h2><p>${t(route()[2])}</p>${bar(route())}<div class="actions">${btn("go:3", "Open weekly plan →|打开周计划 →", "text")}</div></section>
  <section class="card">${task(n)}</section></div>
  <div class="grid"><section class="card"><small class="kicker">${t("From the opportunity board|值得看看的机会")}</small>${offer(o, opportunities.indexOf(o), true)}</section>
@@ -454,11 +456,12 @@ function plan() {
       "A sample timeline you can revise as your schedule changes.|从长期目标回到本周，时间紧张时可以先记一份草稿。",
     ) +
     `<div class="trio">${wrap([3, 5, 7], (n, i) => `<section class="card"><span class="kicker">${t("Year |第 ")}${n}${t(" | 年")}</span><h3>${t(route()[4 + i])}</h3></section>`)}</div>
+ ${S.weekly?.[S.week] ? `<section class="card"><b>${t("Weekly commitment|本周行动笔记")}</b><p class="weekly">${esc(S.weekly[S.week])}</p>${btn("go:7", "Review with mentor|带去导师讨论", "light")}${btn("forget", "Remove note|移除笔记", "text")}</section>` : ""}
  <div class="bar"><div><b>${t("This quarter · |本季度 · ")}${t(route()[3])}</b><br>${t("This month · |本月 · ")}${list.slice(0, 2).map(skill).join(" + ") || t("Review progress|回顾成果")}</div>${btn("busy", S.busy ? "Use full sessions|常规模式" : "Switch to 15 min|忙碌模式", "light")}</div>
  <div class="grid"><section class="card">${task(action())}${S.notes[action()] ? tag("Draft saved|已留草稿", "maybe") : ""}</section>
  <section class="card"><small class="kicker">${t("Edit priorities|调整优先级")}</small>${wrap(list, (i) => `<div class="row"><span>${skill(i)}</span>${i === action() ? tag("Next|下一项", "yes") : btn("add:" + i, "Move up|优先", "text")}</div>`)}
  <div class="actions">${btn("advance", "Review & next week →|复盘并进入下周 →", "light")}</div></section></div>
- ${S.log.length ? `<h2>${t("Weekly reviews|周回顾")}</h2>${wrap([...S.log].reverse(), (l) => `<div class="item">W${l.week} · ${t(pathData[l.route][0])} · ${l.done.map(skill).join(", ") || t("No new evidence|暂无新增成果")}</div>`)}` : ""}`
+ ${S.log.length ? `<h2>${t("Weekly reviews|周回顾")}</h2>${wrap([...S.log].reverse(), (l) => `<div class="item">W${l.week} · ${esc(S.weekly?.[l.week] || "")} · ${t(pathData[l.route][0])} · ${l.done.map(skill).join(", ") || t("No new evidence|暂无新增成果")}</div>`)}` : ""}`
   );
 }
 function evidence() {
@@ -559,8 +562,9 @@ function mentor() {
     ) +
     `<div class="grid"><section class="card"><small class="kicker">${t("Student brief|沟通简报")}</small><h2>${t(route()[0])}</h2>${bar(route())}
  <p>${t("My current focus · |目前重点 · ")}${t(skills[n][1])}</p>
+ ${S.weekly?.[S.week] ? `<h3>${t("This week’s commitment|本周行动笔记")}</h3><p class="weekly">${esc(S.weekly[S.week])}</p>` : ""}
  <h3>${t("Question for review|想请教的问题")}</h3>${t(skills[n][3])}
- <div class="actions">${btn("ask", "Show sample feedback →|查看示例反馈 →")}</div></section>
+ <div class="actions"><button class="light" data-chat="review">${t("Practice with the planner|找规划师演练")}</button>${btn("ask", "Show sample feedback →|查看示例反馈 →")}</div></section>
  <section class="card warm"><small class="kicker">${t("Mentor perspective · fictional|导师视角 · 虚构")}</small>
  ${
    S.mentor === n
@@ -594,9 +598,10 @@ function render(scroll = false) {
     discover,
     applications,
     mentor,
+    advisor,
   ][index]();
   $("footer").innerHTML =
-    `<span>${t("Fictional data · No live AI or messaging · |虚构数据 · 未接入在线 AI 和消息服务 · ")}${t(memoryOnly ? "In memory|临时保存" : "Saved on this device|仅保存在本机")}</span><div class="cluster"><a href="https://github.com/AromaticLQY/Vibe-learning">GitHub ↗</a>${btn("reset", "Reset example|重置示例", "text")}</div>`;
+    `<span>${t("Fictional data · Optional on-device AI · No messaging · |虚构数据 · 可选本机 AI · 无对外消息 · ")}${t(memoryOnly ? "In memory|临时保存" : "Saved on this device|仅保存在本机")}</span><div class="cluster"><a href="https://github.com/AromaticLQY/Vibe-learning">GitHub ↗</a>${btn("reset", "Reset example|重置示例", "text")}</div>`;
   if (scroll) {
     window.scrollTo(0, 0);
     $("main").focus({ preventScroll: true });
@@ -714,7 +719,7 @@ document.addEventListener("click", (e) => {
     case "advance":
       return modal(
         "Weekly review|本周回顾",
-        `<p>${week()} · ${
+        `${S.weekly?.[S.week] ? `<p class="weekly">${esc(S.weekly[S.week])}</p>` : ""}<p>${week()} · ${
           Object.keys(S.proof)
             .filter((k) => S.proof[k].week === S.week)
             .map(skill)
@@ -778,15 +783,20 @@ document.addEventListener("click", (e) => {
         "Reset|重置",
       );
     case "clear":
+      resetAI();
       S = fresh();
       category = filter = "all";
       node = undefined;
       return go(0);
+    case "forget":
+      delete S.weekly[S.week];
+      break;
     case "export": {
       const lines = [
         t("MixYouth / Fictional portfolio|MixYouth / 虚构成长档案"),
         t(route()[0]),
         week(),
+        ...Object.entries(S.weekly || {}).map(([w, n]) => "W" + w + " · " + n),
         ...Object.keys(S.proof).map(
           (k) =>
             skill(k) +
