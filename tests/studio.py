@@ -23,6 +23,15 @@ with sync_playwright() as p:
         check()
         if os.getenv('CAPTURE'):
             page.screenshot(path='/tmp/home'+str(width)+'.png')
+        click('advise:1')
+        assert page.locator('main .item').count() >= 3
+        click('advise:2')
+        assert page.locator('main [data-a^="route:"]').count()==3
+        click('advise:0')
+        assert page.evaluate('!S.busy')
+        click('short')
+        assert page.evaluate('S.busy')
+        click('busy')
         for i in range(8):
             click('go:'+str(i))
         click('ask')

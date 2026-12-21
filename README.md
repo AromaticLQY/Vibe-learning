@@ -2,6 +2,8 @@
 
 **[Open the interactive product tour](https://aromaticlqy.github.io/Vibe-learning/)** · [Try the separate decision exercise](https://aromaticlqy.github.io/Vibe-learning/practice.html) · English / 中文
 
+[![MixYouth career studio](preview.webp)](https://aromaticlqy.github.io/Vibe-learning/)
+
 Follow Lin, a second-year humanities student working on a campus study-space project. Explore how a semester of small decisions could become a portfolio over several years. The walkthrough is self-contained and runs in the browser.
 
 ## Try one continuous journey
@@ -110,4 +112,3 @@ A first review can use just these fictional answers. Ask two reviewers to score 
 **Scope** · This public example contains no private application code. Please use fictional examples only when giving feedback.
 
 [LLM Classroom](https://github.com/AromaticLQY/llm-learning-classroom) · [VibeTasker](https://github.com/AromaticLQY/ai_vibe_coding_demo)
-

@@ -324,6 +324,61 @@ function task(i) {
  <b>${S.busy ? t("One observation and a question|一个观察和一个疑问") : t(skills[i][2])}</b>
  <div class="cluster actions">${btn("proof:" + i, S.busy ? "Save draft|记下草稿" : "Review evidence →|确认成果 →")}${btn("skill:" + i, "View map|看图谱", "light")}</div>`;
 }
+function coach() {
+  const chosen = opportunities
+    .map((o, i) => [o, i])
+    .filter(([o, i]) => S.applications[i] != null || S.saved.includes(i));
+  const n = action();
+  const list = chosen.length
+    ? chosen
+    : opportunities.map((o, i) => [o, i]).filter(([o]) => o[2] === S.route);
+  const tips = list.map(([o, i]) => {
+    const k = o[4],
+      status = fit(o);
+    const suggestion =
+      status === "maybe"
+        ? t(
+            "Before applying, ask how many weeks are required and whether they must be consecutive.|先问最低周数以及是否需要连续参加。",
+          )
+        : status === "no"
+          ? t("You would need another |还差 ") +
+            (o[3] - S.hours) +
+            t(
+              " weeks. Check your schedule before investing in a work sample.| 周。先核对时间，再决定是否投入作品准备。",
+            )
+          : S.proof[k]
+            ? t(
+                "You have a relevant sample. Before showing it, check this point. |已有相关作品。展示前请再检查这一点。",
+              ) + t(excerpts[k][1])
+            : t(
+                "The duration fits. A sample is missing. |时长符合，还需要一份作品。",
+              ) + t(skills[k][1]);
+    return `<section class="item"><div class="row"><b>${t(o[0])} · ${t(o[1])}</b>${tag(fitName[status], status)}</div><p>${suggestion}</p><div class="cluster">${status !== "yes" ? btn("go:5", "Review listing|核对机会", "light") : S.proof[k] ? btn("edit:" + k, "Review work|核对作品", "light") : ids().includes(k) ? btn("add:" + k, "Prioritize task|调整本周重点", "light") : btn("proof:" + k, "View example|查看样例", "light")}</div></section>`;
+  });
+  return `<section class="item chosen"><div class="kicker">${t("Planning assistant · local simulation|规划助手 · 本地演示")}</div>
+ <h2>${t("What would change your plan?|什么会改变你的计划？")}</h2>
+ <div class="cluster">${btn("advise:0", "My week got busier|这周变忙了", "light")}${btn("advise:1", "Check my options|机会怎么选", "light")}${btn("advise:2", "If I switch paths…|要不要换方向", "light")}</div></section>
+ ${
+   S.advice === 0
+     ? `<section class="item"><b>${t("Proposed change · |建议调整 · ")}${week()}</b><p>${n == null ? t("Your checklist is covered. Ask for a second opinion.|已有完整示例，可以请导师复核。") : t(skills[n][1]) + " · " + t(S.busy ? "15 minutes. Save one observation without marking the task complete.|十五分钟，记下一条观察，暂不标记完成。" : "45 → 15 minutes. Keep the full task for next week. Start with this question. |从四十五分钟缩到十五分钟。完整任务可以留到下周，先回答这个问题。") + " " + t(skills[n][3])}</p>
+ ${n == null ? btn("go:7", "Review with mentor|导师讨论") : S.busy ? btn("go:3", "See current plan|看当前计划") : btn("short", "Accept change|确认调整")}</section>`
+     : ""
+ }
+ ${S.advice === 1 ? `<p>${t(chosen.length ? "Based on saved and tracked examples|根据已收藏与跟进的示例" : "Based on your current path|根据当前方向")} · ${S.hours} ${t("weeks available|周可用")}</p>${tips.join("")}` : ""}
+ ${
+   S.advice === 2
+     ? pathData
+         .map((r, i) => {
+           if (i === S.route) return "";
+           const carry = r[1].filter((k) => S.proof[k]),
+             gap = r[1].find((k) => !S.proof[k]);
+           return `<section class="item"><b>${t(r[0])} · ${carry.length}/6</b><p>${t("Transferable work · |可迁移成果 · ")}${carry.map(skill).join(" / ") || "—"}</p>${gap != null ? `<p>${t("First gap · |先补一项 · ")}${t(skills[gap][1])}</p>` : ""}${btn("route:" + i, "Preview switch|预览切换", "light")}</section>`;
+         })
+         .join("")
+     : ""
+ }`;
+}
+
 function home() {
   let n = action(),
     o =
@@ -336,9 +391,7 @@ function home() {
  <div class="grid"><section class="card"><small class="kicker">${t("Current goal|当前目标")}</small><h2>${t(route()[0])}</h2><p>${t(route()[2])}</p>${bar(route())}<div class="actions">${btn("go:3", "Open weekly plan →|打开周计划 →", "text")}</div></section>
  <section class="card">${task(n)}</section></div>
  <div class="grid"><section class="card"><small class="kicker">${t("From the opportunity board|值得看看的机会")}</small>${offer(o, opportunities.indexOf(o), true)}</section>
- <section class="card"><small class="kicker">${t("Planning assistant · scripted preview|规划助手 · 情景演示")}</small><h2>${t(S.busy ? "A busy week?|这周有点忙？" : "Make room for a second opinion|留一个问题给导师")}</h2>
- <p>${t(S.busy ? "A draft can wait for next week. Your existing work stays in your record.|草稿可以留到下周，已有成果会一直保留。" : "A checklist can show a gap. A mentor can help decide whether the work is strong enough to show.|清单能看到缺口。作品是否足够成熟，适合请有经验的人一起看。")}</p>
- <div class="cluster actions">${btn("go:7", "Prepare a question|准备提问", "light")}${btn("busy", S.busy ? "Full week|恢复常规" : "Busy week|这周很忙", "text")}</div></section></div>`;
+ <section class="card"><small class="kicker">${t("Human guidance|真人支持")}</small><h2>${t("A second opinion|换一个角度看看")}</h2><p>${t("Prepare a focused question for a mentor. Rehearse with a fictional response.|准备一个具体问题，用模拟反馈演练导师讨论。")}</p>${btn("go:7", "Prepare a question|准备提问", "light")}</section></div>${coach()}`;
 }
 function title(i, subtitle) {
   return `<div class="kicker">${t(route()[0])}　/　${week()}</div><h1>${t(nav[i])}</h1><p>${t(subtitle)}</p>`;
@@ -704,6 +757,16 @@ document.addEventListener("click", (e) => {
     case "drop":
       delete S.applications[i];
       break;
+    case "advise":
+      S.advice = i;
+      render();
+      document
+        .querySelector('[data-a="advise:0"]')
+        .scrollIntoView({ block: "center" });
+      return;
+    case "short":
+      S.busy = true;
+      return go(3);
     case "ask":
       S.mentor = action() ?? ids()[5];
       break;
