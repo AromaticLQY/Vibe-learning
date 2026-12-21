@@ -1,0 +1,74 @@
+# MixYouth · Can students spot an exception without AI?
+
+**A bilingual career-learning exercise** · [中文版本](#中文练习) · [Review guide](#review-guide)
+
+I’m **Qianyi (Lawrence) Leng**, an AI product manager building **MixYouth**, an early-stage venture combining AI guidance and human mentoring for university students. I design the product and use AI coding tools to build and test prototypes.
+
+I studied computational linguistics at Huazhong University of Science and Technology. My experience spans speech recognition engineering at iFLYTEK and AI product management at Amber Group. I’m sharing this work in a personal capacity.
+
+**The product question.** When a student asks whether they qualify for an internship, should the assistant give a decision immediately or ask them to identify the rule first? A week later, can they apply that reasoning to a different posting on their own?
+
+> **Design stage.** All examples are fictional and AI-assisted. This exercise has not been tested with students. It contains no student records. This is an independent work sample.
+
+## Try the exercise
+
+**Day 1 · Guided practice**  
+A notice accepts 2027 graduates. A correction also accepts 2026 graduates for design roles only. A 2026 graduate applies for design. All other conditions are met.
+
+Before giving advice, ask the student to name the original rule, the exception and the role it covers. The applicant qualifies because the correction covers design.
+
+**Day 8 · Independent decision**  
+An internship requires at least **12 weeks**. An official update reduces the minimum to **8 weeks for translation only**. A student can work **9 weeks**. All other conditions are met.
+
+1. Can this student apply for **operations**? Give the rule and explain why it applies.
+2. Change only the role to **translation**. What changes in the answer?
+
+<details>
+<summary>Reveal the reasoning</summary>
+
+| Role | Decision | Evidence |
+| --- | --- | --- |
+| Operations | Ineligible | The original 12-week rule still applies. Nine weeks falls short. |
+| Translation | Eligible | The exception lowers the threshold to eight weeks. Nine weeks is sufficient. |
+
+</details>
+
+## Review guide
+
+Award one point each for the correct decision, the applicable threshold, and an explanation of why the exception applies or does not. Preserve the first response before showing the other role. Alternate the order across learners.
+
+| Sample answer for translation | Proposed score | What the answer shows |
+| --- | --- | --- |
+| “Yes, I have nine weeks.” | 1/3 | Correct decision |
+| “Yes, nine weeks is more than eight.” | 2/3 | Decision and threshold |
+| “Only translation gets the eight-week exception. My nine weeks qualify.” | 3/3 | Decision, threshold and scope |
+
+**Question for reviewers.** Would you give the second answer full credit? What evidence would change your mind?
+
+A first review can use just these fictional answers. Ask two reviewers to score independently and record disagreements before revising the rubric. For a future study, compare guided practice with an answer-only condition, measure baseline performance and score new tasks blind. One pair of questions cannot establish a learning effect.
+
+## 中文练习
+
+以下均为虚构案例，尚未开展学生实测。建议逐题展示，保留第一题的原始回答，再展示第二题。
+
+**第一天，带引导的练习。** 招聘公告限 2027 届，后续更正允许设计岗额外招收 2026 届。一名 2026 届毕业生申请设计岗，其他条件均满足。请先说出原规则、例外条件与适用岗位，再判断结果。该学生符合条件，因为更正公告涵盖设计岗。
+
+**第八天，独立判断。** 实习岗位原要求至少 12 周，补充公告仅将翻译岗放宽至 8 周。一名学生可实习 9 周，其他条件都符合。
+
+- 如果申请运营岗，符合要求吗？哪一条规定支持你的判断？
+- 只把岗位换成翻译岗，结论会怎样变化？
+
+<details>
+<summary>展开答案与评分讨论</summary>
+
+运营岗仍需 12 周，9 周不足。翻译岗适用 8 周门槛，9 周达标。结论、门槛、适用理由各计 1 分。
+
+学生回答“可以，九周超过八周”，建议暂计 2 分。你认为仅比较周数就足以证明他理解例外范围了吗？请用一句话解释理由。
+
+</details>
+
+**Collaboration.** I’m interested in remote work on career learning, bilingual evaluation, and AI literacy. I can contribute English and Chinese scenarios, prototypes, and scoring guides.
+
+**Scope** · This public example contains no private application code. Please use fictional examples only when giving feedback.
+
+[LLM Classroom](https://github.com/AromaticLQY/llm-learning-classroom) · [VibeTasker](https://github.com/AromaticLQY/ai_vibe_coding_demo)
