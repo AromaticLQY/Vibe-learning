@@ -18,8 +18,8 @@ with sync_playwright() as p:
             page.press('#ask textarea','Enter')
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not errors, errors
-        ask('我只有7周，可以申请吗？')
-        assert page.evaluate('S.hours===9 && thread.at(-1).idea.weeks===7')
+        ask('我只有6周，可以申请吗？')
+        assert page.evaluate('S.hours===7 && thread.at(-1).idea.weeks===6')
         assert 'Willow' in page.inner_text('#history') or '柳岸' in page.inner_text('#history')
         ask('那 8 周呢？')
         page.click('[data-chat=apply]')

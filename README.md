@@ -1,21 +1,40 @@
 # MixYouth · Career decisions for university students
 
-**[Open the live workspace · 中文](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/discussion)** · [Bilingual case studio](https://aromaticlqy.github.io/Vibe-learning/) · [Audit AI advice](https://aromaticlqy.github.io/Vibe-learning/review.html) · [Evaluation kit](evals/)
+**[Try the bilingual studio](https://aromaticlqy.github.io/Vibe-learning/)** · [Replay the English conversation](https://aromaticlqy.github.io/Vibe-learning/?replay=1#assistant) · [Inspect 144 model answers](https://aromaticlqy.github.io/Vibe-learning/results.html) · [Chinese workspace](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/discussion)
 
 [![MixYouth career studio](preview.webp)](https://aromaticlqy.github.io/Vibe-learning/)
 
 A student has seven weeks, a few interviews and no prototype. An internship asks for eight weeks and a prototype. **If the student finds an eighth week, what should the assistant say next?**
 
-In the [studio](https://aromaticlqy.github.io/Vibe-learning/#assistant), try “I have 7 weeks” and “What about 8 weeks?” The duration changes. The missing prototype stays missing. A workshop with no published minimum stays unresolved. Open the notice, check the sample, then decide whether to change the plan.
+In a recorded three-turn conversation, Qwen2.5-7B first identifies both missing conditions. When Lin finds an eighth week, the model tells Lin to apply. **The prototype still doesn't exist.** [Check the exact exchange](https://aromaticlqy.github.io/Vibe-learning/?replay=1#assistant) and decide what you would tell Lin.
 
-## Two ways to explore
+## Try the product
 
-| What you want to try | Where to go |
+| Goal | How to try it |
 | --- | --- |
-| Ask an open question | [Live AI discussion](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/discussion) · [Alternate entry](https://mixyouth-v79.vercel.app/app/discussion). The interface is in Chinese. Choose 免费开始体验 for guest access if prompted. The workspace may retain messages. Use fictional details. |
-| Follow a student through the full product | [Compare paths](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/routes) · [Discover resources](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/resources) · [Prepare materials](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/preparation?new=1) · [Explore human support](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/human) |
-| Inspect a decision in English or Chinese | The [public studio](https://aromaticlqy.github.io/Vibe-learning/) uses fictional records and local rules. It can prepare a brief to review and copy into the separate workspace. No case data is sent automatically. |
-| Check what a learner accepts | [Audit the advice](https://aromaticlqy.github.io/Vibe-learning/review.html). Decide before reading a scripted recommendation. See if your judgment changes. Then try two independent examples immediately or return in seven days on the same browser. |
+| Check a recommendation | In the [AI coach](https://aromaticlqy.github.io/Vibe-learning/#assistant), switch between seven and eight weeks. Expand each fictional notice. Compare the deadline, work sample and unknowns separately. Change the path or time available today. |
+| Ask in English or Chinese | **The hosted coach was unavailable at the last check.** Use **Check service** to see current availability. When available, **Send to AI** shares your question, fictional facts and any selected excerpt with DeepSeek via MixYouth. The site never needs a model download. Use fictional details only. The copy option lets you review a brief and take it to your own chat. |
+| Turn a correction into a plan | Inspect the [three-turn replay](https://aromaticlqy.github.io/Vibe-learning/?replay=1#assistant), make a judgment and draft a weekly action. Only a confirmed note enters the plan. This leaves the student's work samples and path unchanged. |
+| Continue in the Chinese product | [Compare paths](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/routes) · [Discover resources](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/resources) · [Prepare materials](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/preparation?new=1) · [Explore human support](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/human). Choose 免费开始体验 for guest access if prompted. |
+| Check what a learner accepts | [Audit the advice](https://aromaticlqy.github.io/Vibe-learning/review.html). Decide before reading a scripted recommendation, revise if needed, then try two independent examples immediately or on the same device in seven days. |
+
+## A better score can hide a worse decision
+
+[Compare every answer](https://aromaticlqy.github.io/Vibe-learning/results.html) · [Read the protocol and rerun the scorer](evals/) · [Inspect the raw conversations](docs/dialogue.js)
+
+The same 24 fictional cases were run with two prompts and three Qwen2.5-Instruct checkpoints. Each cell requires **both the judgment and its source**. Arrows show direct prompting followed by prompting to identify evidence first.
+
+| Q4_K_M checkpoint | English | Chinese | Combined | Both variants correct |
+| --- | --- | --- | --- | --- |
+| 0.5B | 1 → 1 /12 | 2 → 0 /12 | 3 → 1 /24 | 0 → 0 /12 |
+| 1.5B | 1 → 1 /12 | 2 → 2 /12 | 3 → 3 /24 | 0 → 0 /12 |
+| 7B | 5 → 9 /12 | 3 → 6 /12 | 8 → 15 /24 | 1 → 5 /12 |
+
+The 7B model gained seven correct answers, yet approved a late poster after reading an extension for films only. Even the best run got both variants right on just five of twelve pairs. Always choosing the most common answer, No with source A, would score 8/24. That comparison uses knowledge of the answer distribution.
+
+**What I changed.** I kept the governing notice and the student's evidence visible during a conversation. A student can challenge the reply, edit the next step and decide whether to save it. I would test whether that helps students reject an incorrect approval on an unfamiliar case a week later.
+
+These runs used open weights on a CPU. The hosted DeepSeek attempt yielded no answer and has no score. All 144 scored calls were independent, with constrained decoding, one generation per condition and related translations. The nine free-text turns are separate. No students took part.
 
 ## What changed during development
 
@@ -26,7 +45,7 @@ The current design separates open-ended discussion from verifiable constraints. 
 ## Evidence a reviewer can inspect
 
 * [256 bilingual notice checks](tests/availability.py) cover eight listings, sixteen durations and two languages. They also check that an old preview cannot overwrite a new edit. These are software tests.
-* [24 bilingual model-evaluation items](evals/) isolate one fact at a time. A deliberately constant answer agrees in both languages every time but solves zero complete pairs. The scorer reports incorrect approvals and missed uncertainty. These are authored cases, with no model-performance claim.
+* [24 bilingual model-evaluation items](evals/) isolate one fact at a time. A deliberately constant answer agrees in both languages every time but solves zero complete pairs. The scorer reports incorrect approvals and missed uncertainty. Each recorded classification is available for independent rescoring.
 * [Student exercise](https://aromaticlqy.github.io/Vibe-learning/review.html) records the first decision, the revised decision and the selected evidence separately. A correct choice with the wrong reason remains visible. The delayed option uses the device clock. No student study has been conducted.
 
 ## Try one continuous journey
@@ -42,7 +61,7 @@ The current design separates open-ended discussion from verifiable constraints. 
 
 从一名大二学生的校园项目出发，试试换方向、拆周计划、留下证据和准备投递。四条示例路线、十二种作品片段、八条模拟机会均用于产品体验。底部可重置本机进度。请勿输入真实个人信息。
 
-想自由提问，请直接进入[正式讨论页](https://stellartrack-campus-os.likecf0624.chatgpt.site/app/discussion)，无需下载模型。若出现入口页，可选「免费开始体验」。正式工作台可能保存对话。只想了解判断逻辑，可以在双语案例中试算小林的七周与八周选择，检查公告，再决定是否调整计划。案例不会自动发送，可以自行复制简报。建议复核练习使用预设建议，支持本机七天后回访。
+[双语指导页](https://aromaticlqy.github.io/Vibe-learning/#assistant)可以核对虚构公告、在七周和八周之间切换，或把纠正后的行动写入周计划。发布时实时服务暂不可用，点击「检查服务」即可确认是否恢复。[三轮英文对话](https://aromaticlqy.github.io/Vibe-learning/?replay=1#assistant)和[模型对照](https://aromaticlqy.github.io/Vibe-learning/results.html)均为 Qwen 真实推理记录，可直接回放。只有主动发送问题才会将内容交给在线模型。正式工作台可能保存对话。请勿使用个人信息。
 
 The sample studio keeps progress and notes in browser storage until reset. Its rule checks cannot predict admission or hiring. Messages in the live workspace follow that service’s [privacy terms](https://stellartrack-campus-os.likecf0624.chatgpt.site/privacy).
 
@@ -76,7 +95,12 @@ python tests/advisor.py
 python tests/practice.py
 python tests/review.py
 python tests/availability.py
+python tests/chat.py
+python tests/replay.py
+python tests/results.py
 python evals/test_score.py
+python evals/check_record.py
+python evals/compare.py
 ```
 
 ## Try the exercise

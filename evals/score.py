@@ -25,6 +25,8 @@ def score(rows):
         "n": len(KEY),
         "verdict_correct": sum(answers[k]["verdict"] == v["verdict"] for k, v in KEY.items()),
         "joint_correct": sum(right.values()),
+        "joint_by_language": {lang: sum(right[k] for k in KEY if k.endswith("-" + lang)) for lang in ("en", "zh")},
+        "missed_valid": [k for k in KEY if KEY[k]["verdict"] == "yes" and answers[k]["verdict"] != "yes"],
         "pairs_fully_correct": sum(right[a] and right[b] for a,b in pairs),
         "pairs_total": len(pairs),
         "cross_language_agreement": sum(answers[a] == answers[b] for a,b in bilingual),

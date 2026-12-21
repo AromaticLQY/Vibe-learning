@@ -56,7 +56,7 @@ def check_duration(page, zh):
 
 def check_confirmation(page, zh):
     page.reload()
-    question = "我只有 7 周" if zh else "I have 7 weeks"
+    question = "我只有 6 周" if zh else "I have 6 weeks"
     apply = page.locator("[data-chat=apply]")
 
     def preview():
@@ -76,9 +76,9 @@ def check_confirmation(page, zh):
     preview()
     apply.click()
     page.wait_for_url("**#discover")
-    assert page.input_value("#weeks") == "7"
+    assert page.input_value("#weeks") == "6"
     page.reload()
-    assert page.input_value("#weeks") == "7"
+    assert page.input_value("#weeks") == "6"
 
 
 def main():

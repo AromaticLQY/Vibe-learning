@@ -4,7 +4,7 @@ const fresh = () => ({
   route: 0,
   week: 1,
   busy: false,
-  hours: 9,
+  hours: 7,
   proof: { 0: { week: 0 }, 1: { week: 0 } },
   plan: [],
   applications: {},
@@ -50,7 +50,7 @@ const nav = [
   "Discover|机会探索",
   "Applications|投递进度",
   "Mentor|导师讨论",
-  "Guidance|生涯指导",
+  "AI coach|AI 讨论",
 ];
 const slugs = [
   "today",
@@ -388,13 +388,13 @@ function home() {
       opportunities.find((x) => x[2] === S.route);
   return `<section class="hero">${bloom()}<div><small class="kicker">${t("Career studio · |生涯工作台 · ")}${week()}</small>
  <h1>${t("What’s next for Lin?|小林，下一步做什么？")}</h1>
- <p>${t("An internship asks for eight weeks and a prototype. Lin has seven weeks and interview notes. What should change first?|实习要求至少八周和一份原型。小林只有七周，手上是几份访谈记录。先争取时间，还是先做作品？")}</p>
- <div class="cluster">${live("/app/discussion", "Talk to MixYouth|进入 AI 讨论", "liveLink")}${btn("go:8", "Try Lin’s case →|试算小林的选择 →", "light")}</div></div></section>
- ${livePanel()}
+ <p>${S.route === 0 && S.hours === 7 && !S.proof[2] && S.proof[1] ? t("An internship asks for eight weeks and a prototype. Lin has seven weeks and interview notes. What should change first?|实习要求至少八周和一份原型。小林只有七周，手上是几份访谈记录。先争取时间，还是先做作品？") : t(route()[2]) + " " + t("Ask the coach to check the requirements and plan one step you can test.|请 AI 帮你核对条件，安排一个能检验的行动。")}</p>
+ <div class="cluster">${btn("go:8", "Open AI coach →|进入 AI 指导 →")}<a class="reviewBtn" href="review.html">${t("Audit AI advice|检验 AI 建议")}</a></div></div></section>
+ <section class="evalStrip"><div><small class="kicker">${t("Model comparison|模型对照")}</small><h3>${t("Does one changed detail change the answer?|只改一个条件，模型会改变判断吗？")}</h3><small>${t("Three model sizes · Two prompts · 24 bilingual cases. Inspect each answer and the notice behind it.|三种模型规格、两组提示词、24 条双语案例。逐条核对模型判断和原始依据。")}</small></div><a href="results.html">${t("Inspect the runs →|逐题查看 →")}</a></section>
  <div class="grid"><section class="card"><small class="kicker">${t("Current goal|当前目标")}</small><h2>${t(route()[0])}</h2><p>${t(route()[2])}</p>${bar(route())}<div class="actions">${btn("go:3", "Open weekly plan →|打开周计划 →", "text")}</div></section>
  <section class="card">${task(n)}</section></div>
  <div class="grid"><section class="card"><small class="kicker">${t("From the opportunity board|值得看看的机会")}</small>${offer(o, opportunities.indexOf(o), true)}</section>
- <section class="card"><small class="kicker">${t("Human guidance|真人支持")}</small><h2>${t("A second opinion|换一个角度看看")}</h2><p>${t("Prepare a focused question for a mentor. Rehearse with a fictional response.|准备一个具体问题，用模拟反馈演练导师讨论。")}</p>${btn("go:7", "Prepare a question|准备提问", "light")}</section></div>${coach()}`;
+ <section class="card"><small class="kicker">${t("Human guidance|真人支持")}</small><h2>${t("A second opinion|换一个角度看看")}</h2><p>${t("Prepare a focused question for a mentor. Rehearse with a fictional response.|准备一个具体问题，用模拟反馈演练导师讨论。")}</p>${btn("go:7", "Prepare a question|准备提问", "light")}</section></div>${coach()}${livePanel()}`;
 }
 function title(i, subtitle) {
   return `<div class="kicker">${t(route()[0])}　/　${week()}</div><h1>${t(nav[i])}</h1><p>${t(subtitle)}</p>`;
@@ -505,7 +505,7 @@ function offer(o, i, compact = false) {
    compact
      ? btn("go:5", "Explore sample listings →|查看模拟机会 →", "text")
      : `<details><summary>${t("Read fictional notice|查看虚构原文")}</summary>
- <p>${t(o[0])} · ${t(o[1])} #0${i + 1}<br>${o[3] === null ? t("Schedule to be confirmed.|时间安排待定。") : t("Applicants must be available for at least |申请人需能持续参加至少 ") + o[3] + t(" weeks.| 周。")} ${t("Bring a sample of your work in |准备一份作品，方向为 ")}${skill(o[4])}。</p></details>
+ <p>${t(o[0])} · ${t(o[1])} #0${i + 1}<br>${o[3] === null ? t("Schedule to be confirmed.|时间安排待定。") : t("Applicants must be available for at least |申请人需能持续参加至少 ") + o[3] + t(" weeks.| 周。")} ${t("Bring a sample of your work in |准备一份作品，方向为 ")}${skill(o[4])}${t(".|。")}</p></details>
  <div class="actions cluster">${btn("save:" + i, saved ? "★ Saved|★ 已收藏" : "☆ Save|☆ 收藏", "light")}${S.applications[i] != null ? btn("go:6", "Track →|查看进度 →") : btn("track:" + i, "Prepare →|开始准备 →")}</div>`
  }`;
 }
@@ -589,7 +589,7 @@ function render(scroll = false) {
       (n, i) =>
         `<button class="tab ${index === i ? "active" : ""}" data-a="go:${i}" ${index === i ? 'aria-current="page"' : ""}><b>${icons[i]}</b>${t(n)}</button>`,
     ) +
-    `<small>${t("EXTRA|拓展")}</small><a href="review.html">${t("Audit AI advice →|建议复核 →")}</a><a href="practice.html">${t("Decision lab →|判断练习 →")}</a>`;
+    `<small>${t("EXTRA|拓展")}</small><a href="results.html">${t("Model results →|模型对照 →")}</a><a href="review.html">${t("Audit AI advice →|建议复核 →")}</a><a href="practice.html">${t("Decision lab →|判断练习 →")}</a>`;
   $("main").innerHTML = [
     home,
     paths,
@@ -602,7 +602,7 @@ function render(scroll = false) {
     advisor,
   ][index]();
   $("footer").innerHTML =
-    `<span>${t("Fictional case · |虚构案例 · ")}${t(memoryOnly ? "In memory|临时保存" : "Saved on this device|仅保存在本机")}</span><div class="cluster"><a href="https://github.com/AromaticLQY/Vibe-learning">GitHub ↗</a>${btn("reset", "Reset example|重置示例", "text")}</div>`;
+    `<span>${t("Fictional case · |虚构案例 · ")}${t(memoryOnly ? "Temporary notes|笔记临时保存" : "Notes saved locally · Live chat via DeepSeek · Recorded runs with Qwen|笔记本地保存 · 实时对话使用 DeepSeek · 回放来自 Qwen")}</span><div class="cluster"><a href="https://github.com/AromaticLQY/Vibe-learning">GitHub ↗</a>${btn("reset", "Reset example|重置示例", "text")}</div>`;
   if (scroll) {
     window.scrollTo(0, 0);
     $("main").focus({ preventScroll: true });
@@ -825,3 +825,12 @@ document.addEventListener("click", (e) => {
 });
 window.addEventListener("hashchange", () => render(true));
 render();
+
+if (
+  new URLSearchParams(location.search).get("replay") === "1" &&
+  location.hash === "#assistant"
+) {
+  requestAnimationFrame(() =>
+    $(".recorded")?.scrollIntoView({ block: "start" }),
+  );
+}

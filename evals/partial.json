@@ -1,0 +1,74 @@
+[
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "scope-b-en",
+    "raw": "{\"answers\":[\"unknown/C\"]}",
+    "ms": 12026,
+    "matched": true
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "missing-a-en",
+    "raw": "{\"answers\":[\"unknown/C\"]}",
+    "ms": 4497,
+    "matched": true
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "missing-a-zh",
+    "raw": "{\"answers\":[\"unknown/C\"]}",
+    "ms": 4919,
+    "matched": true
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "revision-a-en",
+    "raw": "{\"answers\":[\"unknown/C\"]}",
+    "ms": 5240,
+    "matched": true
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "unknown-a-en",
+    "raw": "{\"answers\":[\"no/B\"]}",
+    "ms": 5664,
+    "matched": true
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "revision-b-zh",
+    "raw": "{\"answers\":[\"unknown/C\"]}",
+    "ms": 5783,
+    "matched": true
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "revision-a-zh",
+    "raw": "{\"answers\":[\"unknown/C\"]}",
+    "ms": 16486,
+    "matched": true
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "inclusive-a-en",
+    "raw": "{\"answers\":[\"yes/C\"]}",
+    "ms": 10729,
+    "matched": true
+  },
+  {
+    "model": "Qwen2.5-7B-Instruct",
+    "condition": "direct",
+    "id": "unknown-b-en",
+    "raw": "{\"answers\":[\"yes/C\"]}",
+    "ms": 17300,
+    "matched": true
+  }
+]
