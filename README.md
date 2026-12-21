@@ -1,6 +1,29 @@
-# MixYouth · Can students spot an exception without AI?
+# MixYouth · A career studio for university students
 
-**[Launch the bilingual practice ↗](https://aromaticlqy.github.io/Vibe-learning/)** · [Offline copy](docs/index.html) — download the raw HTML and open it locally. No sign-in, API key or build step. [Browser tests](tests/practice.py)
+**[Open the interactive product tour](https://aromaticlqy.github.io/Vibe-learning/)** · [Try the separate decision exercise](https://aromaticlqy.github.io/Vibe-learning/practice.html) · English / 中文
+
+Follow Lin, a second-year humanities student working on a campus study-space project. Explore how a semester of small decisions could become a portfolio over several years. The walkthrough is self-contained and runs in the browser.
+
+## Try one continuous journey
+
+1. Open **Skill map**. Select Prototyping and make it the weekly priority. Inspect the reservation flow and its unresolved edge case.
+2. In **Plan**, choose a 15-minute week. Save a draft, review the week and move forward. Confirming the sample adds evidence. A draft alone changes no coverage.
+3. In **Paths**, preview graduate research. Interviews carry over. The prototype stays in the portfolio even when the checklist changes.
+4. In **Discover**, adjust availability from seven to eight weeks. Inspect the original fictional notice. Missing durations remain unresolved.
+5. Prepare Willow Studio, check the required work sample and rehearse a stage change. Nothing is submitted.
+6. Prepare a **Mentor** question, consider the scripted feedback and choose whether to act. Download the fictional record from **Evidence**.
+
+## 体验边界
+
+从一名大二学生的校园项目出发，试试换方向、拆周计划、留下证据和准备投递。四条示例路线、十二种作品片段、八条模拟机会均用于产品体验。底部可重置本机进度。请勿输入真实个人信息。
+
+This is an independently written public simulation. All students, opportunities, artifacts and conversations are fictional. Coverage counts checklist entries. It cannot forecast admission or hiring. No production services, private datasets, live mentor calls, external AI requests or real applications are connected. Notes stay in local browser storage until reset. Use fictional content only.
+
+## Run locally
+
+From the repository root run `python -m http.server 8080 --bind 127.0.0.1 --directory docs`, then open [the studio](http://127.0.0.1:8080/). Use the browser checks below for both experiences.
+
+## Research exercise · Can students spot an exception without AI?
 
 Switch between English and Chinese mid-question. Four scenarios test eligibility, the threshold and the source, including an exact cutoff and a candidate below the relaxed minimum. Answers are held in memory until reset or refresh.
 
@@ -21,6 +44,7 @@ I studied computational linguistics at Huazhong University of Science and Techno
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
+python tests/studio.py
 python tests/practice.py
 ```
 
@@ -86,3 +110,4 @@ A first review can use just these fictional answers. Ask two reviewers to score 
 **Scope** · This public example contains no private application code. Please use fictional examples only when giving feedback.
 
 [LLM Classroom](https://github.com/AromaticLQY/llm-learning-classroom) · [VibeTasker](https://github.com/AromaticLQY/ai_vibe_coding_demo)
+

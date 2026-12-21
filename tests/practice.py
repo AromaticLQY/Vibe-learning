@@ -3,7 +3,7 @@ from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright
 
-url = (Path(__file__).resolve().parents[1] / "docs/index.html").as_uri()
+url = (Path(__file__).resolve().parents[1] / "docs/practice.html").as_uri()
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     for width, locale in [(375, "zh-CN"), (1280, "en-US")]:
