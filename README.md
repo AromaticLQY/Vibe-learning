@@ -1,6 +1,6 @@
 # MixYouth · Can students spot an exception without AI?
 
-**[Open the standalone practice file](docs/index.html)** · Download the raw HTML and open it locally. No sign-in, API key or build step. [Browser tests](tests/practice.py)
+**[Launch the bilingual practice ↗](https://aromaticlqy.github.io/Vibe-learning/)** · [Offline copy](docs/index.html) — download the raw HTML and open it locally. No sign-in, API key or build step. [Browser tests](tests/practice.py)
 
 Switch between English and Chinese mid-question. Four scenarios test eligibility, the threshold and the source, including an exact cutoff and a candidate below the relaxed minimum. Answers are held in memory until reset or refresh.
 
