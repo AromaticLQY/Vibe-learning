@@ -77,10 +77,6 @@ From the repository root run `python -m http.server 8080 --bind 127.0.0.1 --dire
 
 **A bilingual career-learning exercise** · [中文版本](#中文练习) · [Review guide](#review-guide)
 
-I’m **Qianyi (Lawrence) Leng**, an AI product manager building **MixYouth**, an early-stage venture combining AI guidance and human mentoring for university students. I design the product and use AI coding tools to build and test prototypes.
-
-I studied computational linguistics at Huazhong University of Science and Technology. My experience spans speech recognition engineering at iFLYTEK and AI product management at Amber Group. I’m sharing this work in a personal capacity.
-
 **The product question.** When a student asks whether they qualify for an internship, should the assistant give a decision immediately or ask them to identify the rule first? A week later, can they apply that reasoning to a different posting on their own?
 
 > **Design stage.** All examples are fictional and AI-assisted. This exercise has not been tested with students. It contains no student records. This is an independent work sample.
@@ -160,8 +156,4 @@ A first review can use just these fictional answers. Ask two reviewers to score 
 
 </details>
 
-**Collaboration.** I’m interested in remote work on career learning, bilingual evaluation, and AI literacy. I can contribute English and Chinese scenarios, prototypes, and scoring guides.
-
 **Scope** · This public example contains no private application code. Please use fictional examples only when giving feedback.
-
-[LLM Classroom](https://github.com/AromaticLQY/llm-learning-classroom) · [VibeTasker](https://github.com/AromaticLQY/ai_vibe_coding_demo)
